@@ -11,7 +11,7 @@
 ## 2. Parcours citoyen (de la landing au suivi)
 
 1. La personne arrive sur la landing depuis un lien (recherche web)
-2. Elle clique « Signaler un problème » → écran `citoyen/signalements/nouveau` (application citoyenne)
+2. Elle clique « Signaler un problème » → écran `citoyen/signalements/nouveau` (application citoyenne) et jeton `demo-citoyen`
 3. Elle remplit son signalement : titre, description, catégorie, lieu.
 4. Elle reçoit une confirmation avec son code SIG-xxx.
 5. Elle peut retrouver son signalement SIG-xxx → écran `citoyen/signalements/:id`
@@ -19,22 +19,23 @@
 
 ## 3. Parcours agent
 
-1. L'agent accède à l'application React pour se connecter et voir les signalement → api `GET /api/signalements/`
+1. L'agent accède à l'application React pour se connecter avec son jeton `demo-agent` et voir les signalement → api `GET /api/signalements/`
 2. L'agent voit la liste et peut filtrer avec des paramétres → api `GET /api/signalements?district=&status=&q=`
-3. L'agent peut prendre en charge un signalement et modifier son statut → api `PATCH /api/signalements/:id` `{"status":"in_progress"}`
+3. L'agent ouvre le détail d'un signalement avant de le prendre en charge → api `GET /api/signalements/:id`
+4. L'agent peut prendre en charge un signalement et modifier son statut → api `PATCH /api/signalements/:id` `{"status":"in_progress"}`
 
 ## 4. Élu
 
-1. L'élu peut accéder aux statistiques → api `GET /api/stats`
+1. L'élu peut accéder aux statistiques datées avec son jeton `demo-lecteur` → api `GET /api/stats`
 
 ## 5. Matrice des 4 états (par écran qui charge des données)
 
-| Écran                           | Chargement                          | Vide                                     | Erreur                             | Succès                |
-| ------------------------------- | ----------------------------------- | ---------------------------------------- | ---------------------------------- | --------------------- |
-| Liste des signalements (agent)  | squelette + « Chargement… » annoncé | « Aucun signalement ne correspond… »     | message + Réessayer (sauf 401/403) | liste + compteur      |
-| Suivi citoyen                   |                                     | « Rien encore signalé. » Bouton signaler | "rien trouvé" (404)                | affichage signalement |
-| FAQ de la landing               |                                     | <contenu de secours>                     | <contenu de secours + 112>         |                       |
-| Détail d'un signalement (agent) |                                     |                                          |                                    |                       |
+| Écran                            | Chargement                                     | Vide                                                    | Erreur                                                                                                                                                                                                                                                                       | Succès                                                                                             |
+| -------------------------------- | ---------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Liste des signalements (agent)   | squelette 3 lignes + « Chargement… » annoncé   | « Aucun signalement ne correspond… »                    | 401 : "Session expirée" ; 403 "Vous n'avez pas accès à cette liste" ; 503 "Service indisponible, veuillez réessayer" + bouton reessayer                                                                                                                                      | liste (code SIG, titre, lieu, date, statut) + compteur                                             |
+| Suivi citoyen (avec le code SIG) | "Recherche de votre signalement..."            | "On recherche un code précis."                          | Format invalide : "Le code doit être de type SIG-XXX" ; 404 : "Aucun signalement avec ce code, vérifiez le." ; 403 "Suivi momentanement indisponible"                                                                                                                        | Code, titre, date, statut affichés                                                                 |
+| FAQ de la landing                | Rien de visible                                | FAQ en dur dans le HTML + bouton Signalement utilisable | Fichier JSON charge un contenu de secours + important "Si il s'agit d'une urgence, veuillez contacter le 112"                                                                                                                                                                | Questions en accordéon, utilisables au clavier                                                     |
+| Détail d'un signalement (agent)  | Squelette du détail + "Chargement signalement" | "On recherche un code précis"                           | 401 : "Session expirée"; 404 : "Ce signalement n'existe pas ou a été supprimé." + retour liste ; 403 "accés refusé" (sans bouton) ; 409 "Signalement déjà en cours de traitement" ; 422 "Changement de statut non autorisé" ; 503 "Service indisponible, veuillez réessayer" | Titre, description, catégorie, lieu, date, statut + bouton prendre en charge (si statut "Nouveau") |
 
 ## 6. Maquettes annotées mobile first
 
