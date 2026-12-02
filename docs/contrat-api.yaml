@@ -1,0 +1,630 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# CONTRAT D'INTERFACE – Citizen BC01 ↔ API pédagogique
+# Novaria Signal · PFR CDWFS 2026-2027 · Chantier 1, mission CIT 01
+#
+# Origine des valeurs : chaque code, en-tête et corps d'exemple ci-dessous a été
+# obtenu le 2 décembre 2026 avec `curl -i` sur une instance fraîche de l'API
+# pédagogique du kit (node api-pedagogique/server.mjs --port 3005).
+#
+# Règle x-etat (à renseigner sur CHAQUE route) :
+#   Réel    = servie par l'API ET appelée par un écran du front
+#   Simulé  = donnée écrite en dur dans le front, en attendant la route
+#   À faire = ni l'un ni l'autre
+#
+# Toute modification = un commit qui explique ce qui change
+# (ex. « contrat: ajoute 409 sur PATCH »).
+#
+# Format : OpenAPI 3.1 simplifié. Lisible tel quel, et importable dans
+# Swagger Editor, Bruno, Insomnia ou Postman.
+#
+# Petit rappel YAML :
+#   - l'indentation (des espaces, jamais de tabulation) dit « qui contient quoi » ;
+#   - { a: 1, b: 2 } et [x, y] sont des écritures sur une ligne d'un objet et d'une liste ;
+#   - tout ce qui suit un # est un commentaire, ignoré par les outils.
+# ─────────────────────────────────────────────────────────────────────────────
+openapi: 3.1.0
+info:
+  title: API Novaria Signal – contrat Citizen ↔ API
+  version: 0.1.0 # incrémentez à chaque changement décidé par l'équipe
+  description: |
+    Équipe : JGL  ·  Front Citizen : Jessy, Guillaume et Kilian  ·  Relu par : Jessy
+    Validé le : 02 décembre 2026  ·  Prochaine revue : 9 décembre 2026
+servers:
+  - url: http://127.0.0.1:3001/api
+    description: API pédagogique du kit (port par défaut)
+  - url: http://127.0.0.1:3005/api
+    description: API pédagogique lancée avec --port 3005
+
+# Par défaut, toutes les routes exigent un jeton (voir components.securitySchemes).
+security:
+  - jetonDemo: []
+
+# ── Rôles et droits (vérifiés dans server.mjs, objet PROFILS) ────────────────
+x-roles:
+  citoyen: [deposer] # jeton demo-citoyen : AUCUN droit de lecture (403 sur tous les GET)
+  agent: [lire, traiter] # jeton demo-agent
+  lecteur: [lire] # jeton demo-lecteur – élu, consultation seule
+x-authentification: |
+  En-tête Authorization: Bearer <jeton>. API pédagogique : demo-citoyen, demo-agent, demo-lecteur.
+  Jeton absent ou inconnu => 401 avec l'en-tête WWW-Authenticate: Bearer.
+  Jetons de démonstration uniquement. Aucun jeton réel dans le dépôt.
+
+# ── Outils de simulation (valables sur TOUTES les routes /api/...) ───────────
+x-simulation:
+  panne: "?panne=1 => 503 { error: Service momentanément indisponible } (même /health, même sans jeton)"
+  latence: "?latence=1500 => réponse retardée de 1,5 s (150 ms par défaut, plafond 5 s)"
+
+# ── Cycle de vie d'un signalement (vérifié dans server.mjs, objet TRANSITIONS) ─
+x-statuts:
+  submitted: { libelle_citoyen: Déposé, libelle_agent: Nouveau }
+  in_progress:
+    { libelle_citoyen: En cours de traitement, libelle_agent: En cours }
+  resolved: { libelle_citoyen: Résolu, libelle_agent: Résolu }
+  rejected: { libelle_citoyen: Non retenu, libelle_agent: Non retenu }
+x-transitions: # toute autre transition => 409 Conflict (y compris vers submitted)
+  submitted: [in_progress, rejected]
+  in_progress: [resolved]
+  resolved: [] # statut final
+  rejected: [] # statut final
+
+paths:
+  /health:
+    get:
+      summary: Vérifier que l'API répond (aucune donnée métier)
+      x-etat: À faire
+      x-roles: [public] # aucun jeton exigé
+      security: [] # liste vide = « pas de jeton » : on annule la sécurité globale
+      # Chaque clé sous « responses » est un code HTTP réellement obtenu avec curl.
+      responses:
+        "200":
+          description: API disponible
+          content:
+            application/json:
+              example: { status: ok }
+        "503": { $ref: "#/components/responses/Indisponible" }
+
+  /signalements:
+    get:
+      summary: Liste filtrée (dashboard agent) – renvoie un RÉSUMÉ de chaque signalement
+      x-etat: À faire
+      x-roles: [agent, lecteur]
+      parameters:
+        - name: district
+          in: query
+          description: Égalité exacte, sensible à la casse. Valeur inconnue (ex. Est, centre) => 200 avec liste vide.
+          schema: { type: string, enum: [Centre, Nord, Sud] }
+        - name: status
+          in: query
+          description: Égalité exacte. Valeur inconnue => 200 avec liste vide.
+          schema: { $ref: "#/components/schemas/Statut" }
+        - name: q
+          in: query
+          description: Texte contenu dans le titre (insensible à la casse) OU référence exacte (ex. SIG-003, sig-003). Une référence partielle (SIG-00) ne trouve rien.
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK – trié du plus récent au plus ancien (created_at décroissant)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Liste" }
+              examples:
+                sansFiltre:
+                  summary: Sans filtre (10 éléments réels, raccourci à 2)
+                  value:
+                    data:
+                      - {
+                          id: 10,
+                          reference: SIG-010,
+                          title: Lampadaire penché allée des Sports,
+                          category: eclairage,
+                          district: Sud,
+                          status: submitted,
+                          created_at: "2026-11-24T19:10:00Z",
+                          updated_at: "2026-11-24T19:10:00Z",
+                        }
+                      - {
+                          id: 9,
+                          reference: SIG-009,
+                          title: Trottoir soulevé par une racine,
+                          category: voirie,
+                          district: Nord,
+                          status: submitted,
+                          created_at: "2026-11-23T08:20:00Z",
+                          updated_at: "2026-11-23T08:20:00Z",
+                        }
+                      # … 8 autres éléments retirés pour la lisibilité
+                    count: 10
+                districtEtStatut:
+                  summary: ?district=Centre&status=submitted (3 éléments réels, raccourci à 1)
+                  value:
+                    data:
+                      - {
+                          id: 8,
+                          reference: SIG-008,
+                          title: Poubelle débordante place du Marché,
+                          category: proprete,
+                          district: Centre,
+                          status: submitted,
+                          created_at: "2026-11-22T16:45:00Z",
+                          updated_at: "2026-11-22T16:45:00Z",
+                        }
+                      # … 2 autres éléments retirés (SIG-006, SIG-001)
+                    count: 3
+                rechercheTexte:
+                  summary: ?q=lampadaire (corps complet)
+                  value:
+                    data:
+                      - {
+                          id: 10,
+                          reference: SIG-010,
+                          title: Lampadaire penché allée des Sports,
+                          category: eclairage,
+                          district: Sud,
+                          status: submitted,
+                          created_at: "2026-11-24T19:10:00Z",
+                          updated_at: "2026-11-24T19:10:00Z",
+                        }
+                      - {
+                          id: 1,
+                          reference: SIG-001,
+                          title: Lampadaire éteint rue des Tilleuls,
+                          category: eclairage,
+                          district: Centre,
+                          status: submitted,
+                          created_at: "2026-11-18T08:12:00Z",
+                          updated_at: "2026-11-18T08:12:00Z",
+                        }
+                    count: 2
+                rechercheReference:
+                  summary: ?q=SIG-003 (corps complet)
+                  value:
+                    data:
+                      - {
+                          id: 3,
+                          reference: SIG-003,
+                          title: Dépôt sauvage près du gymnase,
+                          category: proprete,
+                          district: Nord,
+                          status: submitted,
+                          created_at: "2026-11-19T07:55:00Z",
+                          updated_at: "2026-11-19T07:55:00Z",
+                        }
+                    count: 1
+                filtreInconnu:
+                  summary: ?district=Est – pas d'erreur, juste une liste vide
+                  value: { data: [], count: 0 }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+        "403": { $ref: "#/components/responses/LectureInterdite" }
+        "503": { $ref: "#/components/responses/Indisponible" }
+    post:
+      summary: Dépôt d'un signalement par un citoyen
+      x-etat: À faire
+      x-roles: [citoyen]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Facultatif. Même clé = même intention. Un second envoi renvoie le signalement déjà créé (200) au lieu d'un doublon. Sans clé, chaque envoi crée un nouveau signalement.
+          schema: { type: string, example: test-cit01-001 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NouveauSignalement" }
+            example:
+              {
+                title: Lampadaire éteint rue Neuve,
+                category: eclairage,
+                district: Centre,
+                description: Éteint depuis trois soirs devant le numéro 8.,
+              }
+      responses:
+        "201":
+          description: Créé. Le statut initial est toujours submitted.
+          headers:
+            Location:
+              description: Chemin du signalement créé
+              schema: { type: string, example: /api/signalements/11 }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Signalement" }
+              example:
+                {
+                  id: 11,
+                  reference: SIG-011,
+                  title: Lampadaire éteint rue Neuve,
+                  category: eclairage,
+                  district: Centre,
+                  status: submitted,
+                  description: Éteint depuis trois soirs devant le numéro 8.,
+                  created_at: "2026-12-02T13:02:03.575Z",
+                  updated_at: "2026-12-02T13:02:03.575Z",
+                  history:
+                    [{ status: submitted, at: "2026-12-02T13:02:03.575Z" }],
+                }
+        "200":
+          description: Déjà créé avec cette Idempotency-Key – renvoie le MÊME signalement (même id), sans en-tête Location
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Signalement" }
+              example:
+                {
+                  id: 11,
+                  reference: SIG-011,
+                  title: Lampadaire éteint rue Neuve,
+                  category: eclairage,
+                  district: Centre,
+                  status: submitted,
+                  description: Éteint depuis trois soirs devant le numéro 8.,
+                  created_at: "2026-12-02T13:02:03.575Z",
+                  updated_at: "2026-12-02T13:02:03.575Z",
+                  history:
+                    [{ status: submitted, at: "2026-12-02T13:02:03.575Z" }],
+                }
+        "400": { $ref: "#/components/responses/JsonInvalide" }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+        "403":
+          description: Rôle insuffisant (agent ou lecteur) – seul le citoyen dépose
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erreur" }
+              example: { error: Ce profil ne peut pas déposer de signalement }
+        "413":
+          description: Corps de plus de 4096 caractères (vu avec une description de 5000 caractères)
+          content:
+            application/json:
+              example: { error: Corps trop volumineux }
+        "422":
+          description: Données refusées – tous les champs fautifs sont listés d'un coup
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erreur" }
+              example: # corps réel, avec les 4 champs en erreur
+                error: Données invalides
+                fields:
+                  title: Entre 5 et 80 caractères
+                  category: "Valeur attendue : eclairage, voirie, proprete, mobilier"
+                  district: "Valeur attendue : Centre, Nord, Sud"
+                  description: Au moins 20 caractères
+        "503": { $ref: "#/components/responses/Indisponible" }
+
+  /signalements/{id}:
+    parameters:
+      - {
+          name: id,
+          in: path,
+          required: true,
+          description: "Entier. Un id non numérique (ex. abc) => 404 { error: Route absente }",
+          schema: { type: integer },
+        }
+    get:
+      summary: Détail complet avec description et historique
+      x-etat: À faire
+      x-roles: [agent, lecteur]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Signalement" }
+              example:
+                {
+                  id: 2,
+                  reference: SIG-002,
+                  title: Nid-de-poule avenue du Port,
+                  category: voirie,
+                  district: Sud,
+                  status: in_progress,
+                  description: "Trou d'environ 30 cm sur la voie de droite, dangereux pour les vélos.",
+                  created_at: "2026-11-18T10:40:00Z",
+                  updated_at: "2026-11-19T09:05:00Z",
+                  history:
+                    [
+                      { status: submitted, at: "2026-11-18T10:40:00Z" },
+                      { status: in_progress, at: "2026-11-19T09:05:00Z" },
+                    ],
+                }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+        "403": { $ref: "#/components/responses/LectureInterdite" }
+        "404": { $ref: "#/components/responses/Introuvable" }
+        "503": { $ref: "#/components/responses/Indisponible" }
+    patch:
+      summary: Changer le statut (traitement agent)
+      x-etat: À faire
+      x-roles: [agent]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              {
+                type: object,
+                required: [status],
+                properties: { status: { $ref: "#/components/schemas/Statut" } },
+              }
+            example: { status: in_progress }
+      responses:
+        "200":
+          description: Statut changé – renvoie le signalement complet à jour (updated_at et history mis à jour)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Signalement" }
+              example:
+                {
+                  id: 1,
+                  reference: SIG-001,
+                  title: Lampadaire éteint rue des Tilleuls,
+                  category: eclairage,
+                  district: Centre,
+                  status: in_progress,
+                  description: "Le lampadaire face au numéro 12 ne s'allume plus depuis trois soirs.",
+                  created_at: "2026-11-18T08:12:00Z",
+                  updated_at: "2026-12-02T13:02:15.721Z",
+                  history:
+                    [
+                      { status: submitted, at: "2026-11-18T08:12:00Z" },
+                      { status: in_progress, at: "2026-12-02T13:02:15.721Z" },
+                    ],
+                }
+        "400": { $ref: "#/components/responses/JsonInvalide" }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+        "403":
+          description: Rôle insuffisant (lecteur ou citoyen) – le front masque l'action et l'explique
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erreur" }
+              example: { error: Ce profil ne peut pas traiter les signalements }
+        "404": { $ref: "#/components/responses/Introuvable" } # vérifié AVANT le rôle : un lecteur reçoit aussi 404 sur l'id 999
+        "409":
+          description: Transition interdite (le signalement a changé entre-temps, ou demande vers submitted). Le corps contient le signalement COMPLET actuel dans current.
+          content:
+            application/json:
+              example: # corps réel obtenu en rejouant { status: in_progress } sur SIG-001
+                error: "Transition interdite : in_progress vers in_progress"
+                current:
+                  {
+                    id: 1,
+                    reference: SIG-001,
+                    title: Lampadaire éteint rue des Tilleuls,
+                    category: eclairage,
+                    district: Centre,
+                    status: in_progress,
+                    description: "Le lampadaire face au numéro 12 ne s'allume plus depuis trois soirs.",
+                    created_at: "2026-11-18T08:12:00Z",
+                    updated_at: "2026-12-02T13:02:15.721Z",
+                    history:
+                      [
+                        { status: submitted, at: "2026-11-18T08:12:00Z" },
+                        { status: in_progress, at: "2026-12-02T13:02:15.721Z" },
+                      ],
+                  }
+        "422":
+          description: Statut absent ou inconnu (ex. archived, ou corps {})
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Erreur" }
+              example:
+                {
+                  error: Statut inconnu,
+                  fields:
+                    {
+                      status: "Valeur attendue : in_progress, resolved ou rejected",
+                    },
+                }
+        "503": { $ref: "#/components/responses/Indisponible" }
+    # Les autres méthodes (DELETE, PUT…) ne sont pas des opérations : on les décrit ici.
+    x-autres-methodes:
+      "405":
+        description: Méthode non autorisée (vu avec DELETE /api/signalements/1). L'en-tête Allow donne les méthodes acceptées.
+        headers: { Allow: "GET, PATCH" }
+        example: { error: Méthode non autorisée }
+
+  /stats:
+    get:
+      summary: Statistiques agrégées (datées)
+      x-etat: À faire
+      x-roles: [agent, lecteur]
+      responses:
+        "200":
+          description: OK – computed_at = date de calcul, ISO 8601 UTC avec millisecondes. Cache serveur de 30 s, donc les chiffres peuvent être en retard.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Stats" }
+              example:
+                {
+                  total: 10,
+                  by_status:
+                    { submitted: 6, in_progress: 2, resolved: 1, rejected: 1 },
+                  by_district: { Centre: 4, Sud: 3, Nord: 3 },
+                  computed_at: "2026-12-02T13:01:53.641Z",
+                }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+        "403": { $ref: "#/components/responses/LectureInterdite" }
+        "503": { $ref: "#/components/responses/Indisponible" }
+
+components:
+  securitySchemes:
+    jetonDemo:
+      {
+        type: http,
+        scheme: bearer,
+        description: "demo-agent, demo-lecteur ou demo-citoyen",
+      }
+  schemas:
+    Statut: { type: string, enum: [submitted, in_progress, resolved, rejected] }
+    Categorie: { type: string, enum: [eclairage, voirie, proprete, mobilier] }
+    Quartier: { type: string, enum: [Centre, Nord, Sud] }
+    NouveauSignalement:
+      type: object
+      required: [title, category, district, description]
+      properties:
+        title:
+          {
+            type: string,
+            minLength: 5,
+            maxLength: 80,
+            description: espaces de début et de fin retirés avant contrôle,
+          }
+        category: { $ref: "#/components/schemas/Categorie" }
+        district: { $ref: "#/components/schemas/Quartier" }
+        description:
+          {
+            type: string,
+            minLength: 20,
+            description: "pas de maximum côté API (1500 caractères acceptés) ; seule limite, le corps de 4096 caractères (413)",
+          }
+    # Ce que renvoie la LISTE : pas de description ni d'history.
+    ResumeSignalement:
+      type: object
+      properties:
+        id: { type: integer }
+        reference: { type: string, example: SIG-017 }
+        title: { type: string }
+        category: { $ref: "#/components/schemas/Categorie" }
+        district: { $ref: "#/components/schemas/Quartier" }
+        status: { $ref: "#/components/schemas/Statut" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    # Ce que renvoient le détail, le POST et le PATCH : le résumé + description + history.
+    Signalement:
+      allOf:
+        - $ref: "#/components/schemas/ResumeSignalement"
+        - type: object
+          properties:
+            description: { type: string }
+            history:
+              type: array
+              items:
+                {
+                  type: object,
+                  properties:
+                    {
+                      status: { $ref: "#/components/schemas/Statut" },
+                      at: { type: string, format: date-time },
+                    },
+                }
+    Liste:
+      type: object
+      properties:
+        data:
+          {
+            type: array,
+            items: { $ref: "#/components/schemas/ResumeSignalement" },
+          }
+        count:
+          {
+            type: integer,
+            description: nombre d'éléments dans data (pas de pagination),
+          }
+    Stats:
+      type: object
+      properties:
+        total: { type: integer }
+        by_status:
+          {
+            type: object,
+            additionalProperties: { type: integer },
+            description: seuls les statuts présents apparaissent (pas de clé à 0),
+          }
+        by_district:
+          {
+            type: object,
+            additionalProperties: { type: integer },
+            description: seuls les quartiers présents apparaissent,
+          }
+        computed_at:
+          {
+            type: string,
+            format: date-time,
+            example: "2026-12-02T13:01:53.641Z",
+          }
+    Erreur:
+      type: object
+      properties:
+        error: { type: string, description: message lisible }
+        fields:
+          {
+            type: object,
+            additionalProperties: { type: string },
+            description: "erreur par champ (422 uniquement)",
+          }
+  # Réponses communes, écrites une fois et réutilisées avec $ref.
+  responses:
+    NonAuthentifie:
+      description: Jeton absent ou inconnu – le front invite à se reconnecter, sans bouton Réessayer
+      headers:
+        WWW-Authenticate: { schema: { type: string, example: Bearer } }
+      content:
+        { application/json: { example: { error: Authentification requise } } }
+    LectureInterdite:
+      description: Le profil n'a pas le droit lire (citoyen) – vaut pour TOUS les GET sauf /health
+      content:
+        {
+          application/json:
+            {
+              example:
+                { error: Ce profil ne peut pas consulter les signalements },
+            },
+        }
+    Introuvable:
+      description: Aucun signalement avec cet id (vu avec l'id 999)
+      content:
+        { application/json: { example: { error: Signalement introuvable } } }
+    JsonInvalide:
+      description: Corps qui n'est pas du JSON valide – erreur du front, pas de l'utilisateur
+      content: { application/json: { example: { error: JSON invalide } } }
+    Indisponible:
+      description: Panne simulée avec ?panne=1, valable sur TOUTES les routes. Le front affiche « Service momentanément indisponible » et un bouton Réessayer.
+      content:
+        {
+          application/json:
+            { example: { error: Service momentanément indisponible } },
+        }
+
+# ── Écarts entre le modèle du kit (contrat-api-exemple.yaml) et l'API réelle ──
+# Les propositions sont à valider par l'équipe en revue.
+x-ecarts:
+  - route: GET /signalements
+    ecart: "La liste ne renvoie qu'un résumé (id, reference, title, category, district, status, created_at, updated_at) : ni description ni history, alors que le modèle annonçait des Signalement complets."
+    absorbe_par: "Schéma ResumeSignalement ; l'écran détail appelle GET /signalements/{id} pour la description et l'historique."
+    decision: "Le front n'affiche que le résumé dans la liste, le détail charge le reste (à valider par l'équipe)."
+  - route: POST /signalements
+    ecart: "description n'a pas de maximum côté API (1500 caractères acceptés, le modèle disait 1000). Le message réel est « Au moins 20 caractères ». Au-delà de 4096 caractères de corps, 413 Corps trop volumineux."
+    absorbe_par: "Validation du formulaire côté front (maxlength) et affichage de fields.description tel quel."
+    decision: "Le front garde une limite de 1000 caractères pour éviter le 413 (à valider par l'équipe)."
+  - route: POST /signalements
+    ecart: "Codes absents du modèle : 400 JSON invalide, 413 corps trop volumineux, 503 panne ; en-tête Location sur le 201 ; le 422 liste tous les champs fautifs d'un coup."
+    absorbe_par: "Couche d'appel API du front (gestion générique 400/413/503)."
+    decision: "400 et 413 traités comme erreurs techniques avec message générique (à valider par l'équipe)."
+  - route: PATCH /signalements/{id}
+    ecart: "current du 409 contient le signalement COMPLET (description, history…), pas seulement { id, status } comme dans le modèle."
+    absorbe_par: "Le front remplace sa copie locale par current puis réaffiche l'écran."
+    decision: "On exploite current pour rafraîchir sans nouvel appel GET (à valider par l'équipe)."
+  - route: PATCH /signalements/{id}
+    ecart: "Un PATCH vers submitted renvoie 409 (Transition interdite) et non 422. Un statut inconnu ou absent renvoie 422 Statut inconnu. Un statut comme toString renvoie aussi 409 (curiosité du serveur)."
+    absorbe_par: "Le front ne propose que les transitions de x-transitions ; jamais submitted."
+    decision: "Traiter 409 et 422 du PATCH avec le même message « action impossible, données rafraîchies » (à valider par l'équipe)."
+  - route: PATCH /signalements/{id}
+    ecart: "404 absent du modèle ; il est vérifié avant le rôle (un lecteur reçoit 404 et non 403 sur un id inexistant). 400 si JSON invalide."
+    absorbe_par: "Couche d'appel API du front."
+    decision: "Afficher « Signalement introuvable » et revenir à la liste (à valider par l'équipe)."
+  - route: GET /signalements
+    ecart: "Un filtre inconnu (district=Est, district=centre en minuscules, status=archived) renvoie 200 et une liste vide, pas une erreur 422. La recherche q sur une référence partielle (SIG-00) ne trouve rien."
+    absorbe_par: "Filtres en listes déroulantes côté front (valeurs fixes) ; état vide « Aucun signalement »."
+    decision: "Le front n'envoie que des valeurs de l'enum (à valider par l'équipe)."
+  - route: GET /signalements, GET /signalements/{id}, GET /stats
+    ecart: "Le citoyen (demo-citoyen) reçoit 403 sur TOUS les GET. Le droit consulter_ses_signalements du modèle n'existe pas dans l'API : aucune route ne permet au citoyen de suivre ses dépôts."
+    absorbe_par: "Rien pour l'instant : la page de suivi citoyen n'a pas de source de données."
+    decision: "Question ouverte : page de suivi Simulée (données en dur ou mémorisation locale du 201) ou retirée du périmètre (à valider par l'équipe)."
+  - route: GET /stats
+    ecart: "by_status (et by_district) ne contiennent que les statuts présents : pas de clé à 0. Le cache de 30 s fait que les chiffres peuvent être en retard (total 10 observé alors que 13 signalements existaient)."
+    absorbe_par: "Le front complète les statuts manquants à 0 et affiche « Calculé à <computed_at> »."
+    decision: "Toujours afficher computed_at à côté des chiffres (à valider par l'équipe)."
+  - route: toutes
+    ecart: "?panne=1 renvoie 503 sur toutes les routes, y compris /health et avant tout contrôle de jeton ; non documenté dans le modèle hors /health."
+    absorbe_par: "components.responses.Indisponible, référencée sur chaque route."
+    decision: "Bouton Réessayer sur chaque écran qui appelle l'API (à valider par l'équipe)."
+  - route: /signalements/{id} (autres méthodes)
+    ecart: "DELETE ou PUT sur /signalements/{id} => 405 avec Allow: GET, PATCH. Sur les autres chemins (DELETE /signalements, PUT /stats), c'est 404 Route absente."
+    absorbe_par: "Aucun écran n'utilise ces méthodes."
+    decision: "Simple information, rien à coder (à valider par l'équipe)."
