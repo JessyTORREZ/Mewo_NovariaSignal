@@ -1,0 +1,102 @@
+:root {
+  --couleur-primaire: #0b5cad;
+  --couleur-texte: #1a1a1a;
+  --couleur-fond: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: var(--couleur-texte);
+  background: var(--couleur-fond);
+}
+
+/* Focus toujours visible pour aider la navigation avec Tab */
+:focus-visible {
+  outline: 3px solid var(--couleur-primaire);
+  outline-offset: 2px;
+}
+
+/* --- Mobile (360 px) --- */
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--couleur-primaire);
+  text-decoration: none;
+}
+
+.menu-bouton {
+  display: none;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  color: var(--couleur-primaire);
+  background: none;
+  border: 2px solid var(--couleur-primaire);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+nav {
+  width: 100%;
+}
+
+.menu {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0 0;
+}
+
+.menu a {
+  display: block;
+  padding: 0.75rem 0;
+  color: var(--couleur-texte);
+}
+
+.menu .menu-cta {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  color: #fff;
+  background: var(--couleur-primaire);
+  border-radius: 0.25rem;
+  text-decoration: none;
+}
+
+/* TODO : Avec JS : bouton visible, menu replié tant qu'il n'est pas ouvert */
+
+/* --- À partir de 48 rem (768 px) --- */
+@media (min-width: 48rem) {
+  .entete {
+    flex-wrap: nowrap;
+  }
+  nav {
+    width: auto;
+  }
+
+  .menu {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0;
+  }
+
+  .menu-cta {
+    margin-top: 0;
+  }
+}
