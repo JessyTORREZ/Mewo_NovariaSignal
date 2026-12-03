@@ -39,7 +39,13 @@
 
 ## 6. Maquettes annotées mobile first
 
-Lien ou fichier : <docs/maquettes/…>. Annoter au minimum : ordre de lecture, cible tactile ≥ 44 px,
+Lien ou fichier : <docs/maquettes/…>.
+
+<…/01-depot.png>
+<…/02-suivit.png>.
+<…/03-liste-agent.png>
+
+Trois maquettes annotées : ordre de lecture, cible tactile ≥ 44 px,
 focus visible, emplacement des erreurs, ce qui change à partir de 48 rem.
 
 ## 7. Critères d'acceptation (Étant donné / Quand / Alors)
@@ -61,4 +67,6 @@ Règle : un critère est **vérifiable par quelqu'un qui ne connaît pas le proj
 
 ## 8. Contrat d'interface avec l'API pédagogique
 
-Voir `docs/contrat-api.yaml`. Relu par : <nom>. Date de validation : <date>.
+Voir `docs/contrat-api.yaml`. 
+
+Relu par : **Guillaume HOUOT**. Date de validation : **03/12/2026**.
