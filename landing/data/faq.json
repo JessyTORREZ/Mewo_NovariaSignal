@@ -1,0 +1,26 @@
+[
+  {
+    "question": "Que puis-je signaler avec Novaria Signal ?",
+    "reponse": "Vous pouvez signaler un problème dans l'espace public d'UrbanHub, dans l'une des quatre catégories suivantes : éclairage (lampadaire éteint ou qui clignote), voirie (nid-de-poule, trottoir abîmé), propreté (dépôt sauvage, poubelle débordante) et mobilier urbain (banc cassé, panneau endommagé)."
+  },
+  {
+    "question": "Faut-il créer un compte pour faire un signalement ?",
+    "reponse": "Non. Aucun compte n'est nécessaire : il suffit de décrire le problème, d'indiquer le lieu et de choisir une catégorie. À la fin du dépôt, une référence de suivi vous est donnée."
+  },
+  {
+    "question": "Comment suivre mon signalement ?",
+    "reponse": "Après le dépôt, vous recevez une référence de la forme SIG-001. Saisissez-la sur la page de suivi pour connaître le statut de votre signalement : Déposé, En cours de traitement, Résolu ou Non retenu. Conservez bien cette référence."
+  },
+  {
+    "question": "Combien de temps faut-il pour traiter un signalement ?",
+    "reponse": "Chaque signalement est examiné par un agent de la mairie, qui le passe au statut « En cours de traitement » ou « Non retenu ». Le délai d'intervention dépend de la nature du problème et de la charge des équipes. Vous pouvez consulter l'avancement à tout moment avec votre référence SIG."
+  },
+  {
+    "question": "Puis-je utiliser Novaria Signal en cas d'urgence ?",
+    "reponse": "Non. Novaria Signal n'est pas un service d'urgence et les signalements ne sont pas traités en temps réel. En cas de danger immédiat (accident, incendie, câble électrique arraché, personne en danger), appelez le 112, le 17 (police) ou le 18 (pompiers)."
+  },
+  {
+    "question": "Que deviennent mes données personnelles ?",
+    "reponse": "Seules les informations utiles au traitement du signalement sont conservées : description, lieu, catégorie et date. Elles sont utilisées uniquement par les services de la mairie d'UrbanHub pour intervenir, et ne sont ni revendues ni utilisées à des fins commerciales."
+  }
+]
