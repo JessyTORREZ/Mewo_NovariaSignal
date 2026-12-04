@@ -100,3 +100,69 @@ nav {
     margin-top: 0;
   }
 }
+
+/* --- FAQ --- */
+.faq {
+  padding: 2rem 1rem;
+}
+
+.faq-urgence {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  color: #7a1010;
+  background: #fdecec;
+  border-left: 4px solid #b3261e;
+  border-radius: 0.25rem;
+}
+
+.faq-statut:empty {
+  display: none;
+}
+
+.faq-statut {
+  margin: 0 0 1rem;
+}
+
+/* Message d'erreur (ajouté par le JS) : #8a1c1c sur #fdecec, contraste AA */
+.faq-statut[data-etat="erreur"] {
+  padding: 0.75rem 1rem;
+  color: #8a1c1c;
+  background: #fdecec;
+  border: 1px solid #b3261e;
+  border-radius: 0.25rem;
+}
+
+.faq-reessayer {
+  min-height: 2.75rem;
+  margin: 0 0 1rem;
+  padding: 0 1rem;
+  font: inherit;
+  color: #fff;
+  background: var(--couleur-primaire);
+  border: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.faq-reessayer[hidden] {
+  display: none;
+}
+
+.faq-item {
+  margin-bottom: 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 0.25rem;
+}
+
+.faq-item summary {
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq-item p {
+  margin: 0;
+  padding: 0 1rem 1rem;
+  overflow-wrap: anywhere;
+}

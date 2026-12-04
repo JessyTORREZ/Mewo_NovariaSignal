@@ -31,7 +31,31 @@
     <main id="contenu">
         <!-- HERO + ÉTAPES : Kilian -->
 
-        <!-- FAQ : collègue -->
+        <section id="faq" class="faq" aria-labelledby="faq-titre">
+            <h2 id="faq-titre">Questions fréquentes</h2>
+
+            <p class="faq-urgence"><strong>En cas d'urgence, appelez le 112</strong> (ou le 17 police, le 18 pompiers).</p>
+
+            <p id="faq-statut" class="faq-statut" role="status" aria-live="polite"></p>
+
+            <button id="faq-reessayer" class="faq-reessayer" type="button" hidden>Réessayer</button>
+
+            <!-- Contenu de secours : remplacé par le JSON (data/faq.json) si le chargement réussit -->
+            <div id="faq-liste" class="faq-liste" data-faq-liste>
+                <details class="faq-item">
+                    <summary>Que puis-je signaler avec Novaria Signal ?</summary>
+                    <p>Vous pouvez signaler un problème dans l'espace public d'UrbanHub, dans l'une des quatre catégories suivantes : éclairage (lampadaire éteint ou qui clignote), voirie (nid-de-poule, trottoir abîmé), propreté (dépôt sauvage, poubelle débordante) et mobilier urbain (banc cassé, panneau endommagé).</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Comment suivre mon signalement ?</summary>
+                    <p>Après le dépôt, vous recevez une référence de la forme SIG-001. Saisissez-la sur la page de suivi pour connaître le statut de votre signalement : Déposé, En cours de traitement, Résolu ou Non retenu. Conservez bien cette référence.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Puis-je utiliser Novaria Signal en cas d'urgence ?</summary>
+                    <p>Non. Novaria Signal n'est pas un service d'urgence et les signalements ne sont pas traités en temps réel. En cas de danger immédiat (accident, incendie, câble électrique arraché, personne en danger), appelez le 112, le 17 (police) ou le 18 (pompiers).</p>
+                </details>
+            </div>
+        </section>
     </main>
 
     <!-- FOOTER : collègue -->
