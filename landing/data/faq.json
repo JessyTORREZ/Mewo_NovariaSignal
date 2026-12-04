@@ -5,7 +5,7 @@
   },
   {
     "question": "Faut-il créer un compte pour faire un signalement ?",
-    "reponse": "Non. Aucun compte n'est nécessaire : il suffit de décrire le problème, d'indiquer le lieu et de choisir une catégorie. À la fin du dépôt, une référence de suivi vous est donnée."
+    "reponse": "Oui, il faut être connecté pour déposer un signalement, afin de pouvoir suivre ses signalements et recevoir leur référence SIG. Une fois connecté, il suffit de décrire le problème, d'indiquer le lieu et de choisir une catégorie."
   },
   {
     "question": "Comment suivre mon signalement ?",
