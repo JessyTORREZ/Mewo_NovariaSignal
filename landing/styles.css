@@ -166,3 +166,35 @@ nav {
   padding: 0 1rem 1rem;
   overflow-wrap: anywhere;
 }
+
+/* --- Lien d'évitement --- */
+/* Caché hors de l'écran (pas display: none, sinon Tab ne le trouve pas) */
+.lien-evitement {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  background: var(--couleur-primaire);
+}
+
+/* Visible en haut à gauche quand il a le focus */
+.lien-evitement:focus {
+  left: 0;
+}
+
+/* --- Hero et sections --- */
+.hero,
+.section {
+  padding: 2rem 1rem;
+}
+
+.hero-bouton {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  background: var(--couleur-primaire);
+  border-radius: 0.25rem;
+  text-decoration: none;
+}

@@ -12,6 +12,9 @@
 </head>
 
 <body>
+    <!-- Lien d'évitement : premier élément atteint avec Tab -->
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
     <header class="entete">
         <span class="logo">Novaria Signal</span>
 
@@ -30,7 +33,31 @@
     </header>
 
     <main id="contenu">
-        <!-- HERO + ÉTAPES : Kilian -->
+        <section class="hero" aria-labelledby="hero-titre">
+            <h1 id="hero-titre">Signalez un problème dans votre quartier</h1>
+            <p>Un lampadaire éteint, un trottoir abîmé ? Prévenez la mairie d'UrbanHub en quelques minutes.</p>
+            <a class="hero-bouton" href="/signalements/nouveau">Signaler un problème</a>
+        </section>
+
+        <section id="service" class="section" aria-labelledby="service-titre">
+            <h2 id="service-titre">Le service</h2>
+            <p>Novaria Signal permet de signaler un problème dans l'espace public :</p>
+            <ul>
+                <li>éclairage</li>
+                <li>voirie</li>
+                <li>propreté</li>
+                <li>mobilier urbain</li>
+            </ul>
+        </section>
+
+        <section id="etapes" class="section" aria-labelledby="etapes-titre">
+            <h2 id="etapes-titre">Comment ça marche</h2>
+            <ol>
+                <li>Je signale le problème avec le formulaire.</li>
+                <li>La mairie traite mon signalement.</li>
+                <li>Je suis mon signalement avec sa référence SIG-xxx.</li>
+            </ol>
+        </section>
 
         <section id="faq" class="faq" aria-labelledby="faq-titre">
             <h2 id="faq-titre">Questions fréquentes</h2>
