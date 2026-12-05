@@ -2,7 +2,6 @@
 const JETONS = {
   agent: "demo-agent",
   lecteur: "demo-lecteur",
-  citoyen: "demo-citoyen"
 };
 
 export class ErreurApi extends Error {
