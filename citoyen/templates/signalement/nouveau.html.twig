@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% form_theme form 'form/theme_accessible.html.twig' %}
+
+{% block title %}{{ form.vars.submitted and not form.vars.valid ? 'Erreur – ' }}Signaler un problème{% endblock %}
+
+{% block body %}
+<section class="page page--etroite" aria-labelledby="titre-page">
+    <h1 id="titre-page" class="titre-page titre-page--orange">Signaler un problème</h1>
+    <p class="mention-obligatoire"><span aria-hidden="true">*</span> Champ obligatoire</p>
+
+    {{ form_start(form, {attr: {class: 'formulaire'}}) }}
+    {{ form_errors(form) }}
+
+    {{ form_row(form.title) }}
+
+    <div class="formulaire__ligne">
+        {{ form_row(form.category) }}
+        {{ form_row(form.district) }}
+    </div>
+
+    <div data-controller="compteur" data-compteur-max-value="1000">
+        {{ form_row(form.description) }}
+        <p class="champ__compteur" data-compteur-target="sortie"></p>
+    </div>
+
+    <button type="submit" class="bouton bouton--envoyer">Envoyer</button>
+    {{ form_end(form) }}
+</section>
+{% endblock %}

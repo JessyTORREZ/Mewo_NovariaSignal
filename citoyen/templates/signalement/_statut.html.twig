@@ -1,0 +1,9 @@
+{%- set statuts = {
+submitted: {libelle: 'Déposé', icone: '●'},
+in_progress: {libelle: 'En cours', icone: '⏳'},
+resolved: {libelle: 'Résolu', icone: '✅'},
+rejected: {libelle: 'Non retenu', icone: '🚫'},
+} -%}
+{%- set s = statuts[status] ?? {libelle: status, icone: ''} -%}
+<span class="statut statut--{{ status }}"><span class="visuellement-cache">Statut : </span>{{ s.libelle }} <span
+        aria-hidden="true">{{ s.icone }}</span></span>

@@ -1,0 +1,27 @@
+{%- set niveau = titre_niveau|default('h3') -%}
+<article class="carte carte--{{ s.status }}" aria-labelledby="carte-{{ s.reference }}">
+    <div class="carte__entete">
+        <{{ niveau }} class="carte__code" id="carte-{{ s.reference }}">{{ s.reference }}</{{ niveau }}>
+        {% include 'signalement/_statut.html.twig' with {status: s.status} only %}
+    </div>
+    <p class="carte__titre">{{ s.title }}</p>
+    <dl class="carte__infos">
+        <div>
+            <dt>Quartier</dt>
+            <dd>{{ s.district }}</dd>
+        </div>
+        <div>
+            <dt>Déposé le</dt>
+            <dd><time datetime="{{ s.created_at }}">{{ s.created_at|date('d/m/Y', 'Europe/Paris') }}</time></dd>
+        </div>
+        <div>
+            <dt>Mis à jour le</dt>
+            <dd><time datetime="{{ s.updated_at }}">{{ s.updated_at|date('d/m/Y à H\\hi', 'Europe/Paris') }}</time></dd>
+        </div>
+    </dl>
+    {% if avec_lien|default(false) %}
+    <a class="bouton bouton--carte" href="{{ path('signalement_suivi', {code: s.reference}) }}">
+        Voir le détail<span class="visuellement-cache"> de {{ s.reference }}</span>
+    </a>
+    {% endif %}
+</article>

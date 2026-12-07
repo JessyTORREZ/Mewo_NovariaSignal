@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes signalements{% endblock %}
+{% block body_class %}page-large{% endblock %}
+
+{% macro select(nom, libelle, choix, valeur, vide) %}
+<div class="champ">
+    <label for="filtre-{{ nom }}">{{ libelle }}</label>
+    <select id="filtre-{{ nom }}" name="{{ nom }}">
+        <option value="">{{ vide }}</option>
+        {% for texte, val in choix %}
+        <option value="{{ val }}" {{ val==valeur ? ' selected' }}>{{ texte }}</option>
+        {% endfor %}
+    </select>
+</div>
+{% endmacro %}
+
+{% block body %}
+{% set statuts = {'Déposé': 'submitted', 'En cours de traitement': 'in_progress', 'Résolu': 'resolved', 'Non retenu':
+'rejected'} %}
+
+<section class="page" aria-labelledby="titre-page">
+    <h1 id="titre-page" class="titre-page titre-page--bleu">Mes signalements</h1>
+
+    <form class="filtres" method="get" action="{{ path('signalement_liste') }}" aria-labelledby="titre-filtres">
+        <h2 id="titre-filtres" class="filtres__titre">Filtres</h2>
+        <div class="filtres__grille">
+            {{ _self.select('category', 'Catégorie', categories, filtres.category, 'Toutes les catégories') }}
+            {{ _self.select('district', 'Lieu (quartier)', quartiers, filtres.district, 'Tous les quartiers') }}
+            {{ _self.select('status', 'Statut', statuts, filtres.status, 'Tous les statuts') }}
+            <div class="champ">
+                <label for="filtre-date">Date de dépôt</label>
+                <input type="date" id="filtre-date" name="date" value="{{ filtres.date }}">
+            </div>
+            <div class="champ">
+                <label for="filtre-code">Code de signalement</label>
+                <input type="text" id="filtre-code" name="code" value="{{ filtres.code }}" placeholder="SIG-001"
+                    autocomplete="off">
+            </div>
+            <div class="champ">
+                <label for="filtre-titre">Titre</label>
+                <input type="search" id="filtre-titre" name="titre" value="{{ filtres.titre }}" autocomplete="off">
+            </div>
+        </div>
+        <div class="filtres__actions">
+            <button type="submit" class="bouton bouton--secondaire">Rechercher</button>
+            {% if filtres_actifs %}
+            <a class="bouton bouton--neutre" href="{{ path('signalement_liste') }}">Réinitialiser les filtres</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <h2 class="compteur" id="titre-resultats">
+        {{ signalements|length }} signalement{{ signalements|length > 1 ? 's' }}
+        {%- if filtres_actifs %} correspondant{{ signalements|length > 1 ? 's' }} aux filtres{% endif %}
+    </h2>
+
+    {% if signalements is empty %}
+    <p class="etat-vide">Aucun signalement ne correspond à ces filtres.</p>
+    {% else %}
+    <ul class="grille-cartes" aria-labelledby="titre-resultats">
+        {% for s in signalements %}
+        <li>{% include 'signalement/_carte.html.twig' with {s: s, titre_niveau: 'h3', avec_lien: true} only %}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <p><a class="bouton bouton--envoyer" href="{{ path('signalement_nouveau') }}">Signaler un nouveau problème</a></p>
+</section>
+{% endblock %}

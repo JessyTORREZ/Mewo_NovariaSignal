@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ erreur ? 'Erreur – ' }}Suivre mon signalement{% endblock %}
+
+{% block body %}
+<section class="page page--etroite" aria-labelledby="titre-page">
+    <h1 id="titre-page" class="titre-page titre-page--bleu">Suivre mon signalement</h1>
+
+    <form class="recherche" method="get" action="{{ path('signalement_suivi') }}" role="search" novalidate>
+        <div class="champ{{ erreur ? ' champ--erreur' }}">
+            <label for="code">Code du signalement</label>
+            <p id="code_help" class="champ__aide">Exemple : SIG-001</p>
+            <div class="recherche__ligne">
+                <input type="text" id="code" name="code" value="{{ code }}" autocomplete="off"
+                    autocapitalize="characters" spellcheck="false"
+                    aria-describedby="code_help{{ erreur ? ' code_error' }}" {% if erreur %}aria-invalid="true" {% endif
+                    %}>
+                <button type="submit" class="bouton bouton--secondaire">Rechercher</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="resultat" aria-live="polite">
+        {% if erreur %}
+        <p class="champ__erreur alerte alerte--erreur" id="code_error" role="alert">{{ erreur }}</p>
+        {% elseif resultat %}
+        <h2 class="visuellement-cache">Résultat</h2>
+        {% include 'signalement/_carte.html.twig' with {s: resultat, titre_niveau: 'h3'} only %}
+        {% else %}
+        <p class="etat-vide">Saisissez le code reçu lors du dépôt pour connaître l'avancement de votre signalement.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

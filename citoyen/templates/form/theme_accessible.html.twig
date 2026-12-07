@@ -1,0 +1,35 @@
+{% extends 'form_div_layout.html.twig' %}
+
+{%- block form_row_render -%}
+{%- set row_attr = row_attr|merge({class: ('champ' ~ (errors|length > 0 ? ' champ--erreur') ~ ' ' ~
+row_attr.class|default(''))|trim}) -%}
+<div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+    {{- form_label(form) -}}
+    {{- form_help(form) -}}
+    {{- form_widget(form, widget_attr) -}}
+    {{- form_errors(form) -}}
+    </div>
+    {%- endblock form_row_render -%}
+
+    {%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+    {%- if form is rootform -%}
+    <div class="alerte alerte--erreur" role="alert">
+        {%- for error in errors -%}
+        <p id="{{ id ~ '_error' ~ loop.index }}">{{ error.message }}</p>
+        {%- endfor -%}
+    </div>
+    {%- else -%}
+    {%- for error in errors -%}
+    <p class="champ__erreur" id="{{ id ~ '_error' ~ loop.index }}"><span class="visuellement-cache">Erreur : </span>{{
+        error.message }}</p>
+    {%- endfor -%}
+    {%- endif -%}
+    {%- endif -%}
+    {%- endblock form_errors -%}
+
+    {%- block form_help -%}
+    {%- if help is not empty -%}
+    <p id="{{ id }}_help" class="champ__aide">{{ help|trans(help_translation_parameters, translation_domain) }}</p>
+    {%- endif -%}
+    {%- endblock form_help -%}
