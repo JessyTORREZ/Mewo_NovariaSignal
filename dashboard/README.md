@@ -1,16 +1,34 @@
-# React + Vite
+# Fonctionnement
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Le dashboard est une application **React** lancée avec **Vite** (`npm run dev`, sur le port 5173). Il affiche les signalements aux agents de la mairie, mais il ne stocke aucune donnée : tout vient de l'API pédagogique.
 
-Currently, two official plugins are available:
+Le code est rangé **en couches** dans `src/` : chaque dossier a un seul rôle.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Le dossier `/api` est le seul qui parle au serveur.
+- `client.js` contient `requeteApi()`, la **seule fonction qui appelle `fetch`**. Elle ajoute le jeton (`Authorization: Bearer demo-agent`) et transforme chaque code d'erreur (401, 403, 404, 409, 422, 5xx) en message lisible.
+- `signalements.js` contient l'**adaptateur** `versSignalement()`, qui traduit les champs de l'API en français (`title` → `titre`, `district` → `quartier`…) et convertit les dates en `Date`. Il contient aussi les fonctions que les composants utilisent : `listerSignalements()` et `lireStatistiques()`.
 
-## React Compiler
+_Exemple :_ si l'API renomme `district` en `area`, on ne corrige qu'une ligne, dans `versSignalement()`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Le dossier `/domain` contient les données propres au métier, sans logique : les libellés des statuts (`submitted` → « Nouveau ») et la liste des quartiers, dans `statuts.js`.
 
-## Expanding the ESLint configuration
+Le dossier `/hooks` contient la logique de lecture réutilisable (`useRequete.js` : chargement, succès, erreur, relancer).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Le dossier `/components` contient l'affichage. Un composant **n'appelle jamais `fetch`** et **ne lit jamais un champ anglais** de l'API : il passe par les fonctions de `/api`.
+
+# Lancer le dashboard
+
+Il faut deux terminaux :
+
+```bash
+# Terminal 1 : l'API pédagogique (depuis le kit)
+node api-pedagogique/server.mjs
+
+# Terminal 2 : le dashboard
+cd dashboard
+cp .env.example .env.local   # la première fois seulement
+npm install                  # la première fois seulement
+npm run dev
+```
+
+Le **proxy** de Vite (`vite.config.js`) envoie toutes les requêtes `/api` vers l'adresse de `VITE_API_CIBLE` (fichier `.env.local`). Pour changer d'API, on modifie seulement cette variable, puis on relance Vite.
