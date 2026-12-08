@@ -10,5 +10,3 @@ dist/
 # Recette automatisée
 test-results/
 playwright-report/
-
-api-pedagogique/
