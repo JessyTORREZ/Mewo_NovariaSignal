@@ -1,1 +1,35 @@
 // Services et adaptateur : traduit les données de l'API (title, district...) pour l'interface (titre, quartier...)
+import { requeteApi } from "./client.js";
+
+export function versSignalement(api) {
+  return {
+    id: api.id,
+    reference: api.reference,
+    titre: api.title,
+    categorie: api.category,
+    quartier: api.district,
+    statut: api.status,
+    creeLe: new Date(api.created_at),
+    modifieLe: new Date(api.updated_at),
+  };
+}
+
+export async function listerSignalements(filtres, profil) {
+  const parametres = new URLSearchParams();
+  if (filtres.quartier) parametres.append("district", filtres.quartier);
+  if (filtres.statut) parametres.append("status", filtres.statut);
+  if (filtres.recherche) parametres.append("q", filtres.recherche);
+
+  const reponse = await requeteApi(`/signalements?${parametres}`, { profil });
+  return reponse.data.map(versSignalement);
+}
+
+export async function lireStatistiques(profil) {
+  const api = await requeteApi("/stats", { profil });
+  return {
+    total: api.total,
+    parStatut: api.by_status,
+    parQuartier: api.by_district,
+    calculeLe: new Date(api.computed_at),
+  };
+}
