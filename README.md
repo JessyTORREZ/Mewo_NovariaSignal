@@ -23,8 +23,9 @@ Interfaces de Novaria Signal, service de signalement de problèmes dans l'espace
 5. [Jetons de démonstration](#jetons-de-démonstration)
 6. [Réel ou simulé ?](#réel-ou-simulé-)
 7. [Limites connues](#limites-connues)
-8. [Documentation](#documentation)
-9. [Usage de l'IA](#usage-de-lia)
+8. [Vérifications et performances](#Vérifications-et-performances)
+9. [Documentation](#documentation)
+10. [Usage de l'IA](#usage-de-lia)
 
 ---
 
@@ -180,6 +181,15 @@ Ce sont des jetons de démonstration uniquement.
 - **Application citoyenne non branchée à l'API** : dépôt, liste et suivi passent par le service `SignalementsSimules` (session Symfony). Les signalements déposés disparaissent avec la session et n'apparaissent pas côté API.
 - **Lien landing → citoyen cassé** : le bouton « Signaler un problème » utilise un chemin relatif (`/signalements/nouveau`) et renvoie une 404 quand la landing est servie sur le port 8080 (critère CA-05 non rempli).
 - **Dashboard non implémenté** : seul le client API (`src/api/client.js`) est écrit. `App.jsx` affiche un écran provisoire ; les composants (`ListeSignalements`, `FiltresSignalements`, `PanneauStatistiques`, `EtatRequete`), le hook `useRequete`, l'adaptateur `signalements.js` et `domain/statuts.js` ne contiennent qu'un commentaire.
+
+---
+
+## Vérifications et performances
+
+### 1. Vérifications de la landing page
+- **Validateur W3C (HTML / CSS) :** aucune erreur détectée.
+- **JavaScript & Accessibilité :** menu mobile progressif testé avec et sans JS, navigation complète au clavier (lien d'évitement, `Tab`, `Entrée`, `Échap` avec retour du focus).
+- **Audit Lighthouse :** Performances `100` | Accessibilité `100` | Bonnes pratiques `96` | SEO `90`.
 
 ---
 

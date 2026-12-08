@@ -25,7 +25,7 @@
 openapi: 3.1.0
 info:
   title: API Novaria Signal – contrat Citizen ↔ API
-  version: 0.2.0 # incrémentez à chaque changement décidé par l'équipe
+  version: 0.1.0 # incrémentez à chaque changement décidé par l'équipe
   description: |
     Équipe : JGL  ·  Front Citizen : Jessy, Guillaume et Kilian  ·  Relu par : Jessy
     Validé le : 02 décembre 2026  ·  Prochaine revue : 9 décembre 2026
