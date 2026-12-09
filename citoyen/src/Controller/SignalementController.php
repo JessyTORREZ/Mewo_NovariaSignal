@@ -26,7 +26,11 @@ class SignalementController extends AbstractController
             $signalement = $this->signalements->deposer($donnees);
             $this->addFlash('succes', sprintf('Signalement envoyé. Notez votre code : %s', $signalement['reference']));
 
-            return $this->redirectToRoute('signalement_suivi', ['code' => $signalement['reference']]);
+            return $this->redirectToRoute(
+                'signalement_suivi',
+                ['code' => $signalement['reference']],
+                Response::HTTP_SEE_OTHER
+            );
         }
 
         return $this->render('signalement/nouveau.html.twig', ['form' => $form]);
