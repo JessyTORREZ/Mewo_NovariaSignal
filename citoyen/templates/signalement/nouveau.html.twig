@@ -8,8 +8,24 @@
     <h1 id="titre-page" class="titre-page titre-page--orange">Signaler un problème</h1>
     <p class="mention-obligatoire"><span aria-hidden="true">*</span> Champ obligatoire</p>
 
+    {% if form.vars.submitted and not form.vars.valid %}
+    <div class="alerte alerte--erreur recapitulatif-erreurs" tabindex="-1" data-controller="focus"
+        aria-labelledby="recapitulatif-titre">
+        <h2 id="recapitulatif-titre">Le formulaire contient des erreurs</h2>
+        <ul>
+            {% for erreur in form.vars.errors %}
+            <li>{{ erreur.message }}</li>
+            {% endfor %}
+            {% for champ in form.children %}
+            {% for erreur in champ.vars.errors %}
+            <li><a href="#{{ champ.vars.id }}">{{ champ.vars.label }} : {{ erreur.message }}</a></li>
+            {% endfor %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
     {{ form_start(form, {attr: {class: 'formulaire'}}) }}
-    {{ form_errors(form) }}
 
     {{ form_row(form.title) }}
 
