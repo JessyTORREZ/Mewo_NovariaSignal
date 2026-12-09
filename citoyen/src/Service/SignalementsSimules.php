@@ -4,24 +4,18 @@ namespace App\Service;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 
-
+// Mémorise en session les signalements déposés par ce citoyen (réponse du POST à l'API).
+// Simulé : le jeton citoyen ne peut pas relire l'API (403), le statut n'est donc pas mis à jour.
 class SignalementsSimules
 {
     private const CLE_SESSION = 'mes_signalements';
 
-    private const DONNEES = [
-        ['reference' => 'SIG-001', 'title' => 'Lampadaire éteint rue des Tilleuls', 'category' => 'eclairage', 'district' => 'Centre', 'status' => 'resolved', 'created_at' => '2026-11-18T08:12:00Z', 'updated_at' => '2026-11-25T10:00:00Z'],
-        ['reference' => 'SIG-002', 'title' => 'Nid-de-poule avenue du Port', 'category' => 'voirie', 'district' => 'Sud', 'status' => 'in_progress', 'created_at' => '2026-11-18T10:40:00Z', 'updated_at' => '2026-11-19T09:05:00Z'],
-        ['reference' => 'SIG-003', 'title' => 'Dépôt sauvage près du gymnase', 'category' => 'proprete', 'district' => 'Nord', 'status' => 'submitted', 'created_at' => '2026-11-19T07:55:00Z', 'updated_at' => '2026-11-19T07:55:00Z'],
-        ['reference' => 'SIG-004', 'title' => 'Banc cassé square Victor-Hugo', 'category' => 'mobilier', 'district' => 'Centre', 'status' => 'rejected', 'created_at' => '2026-11-20T14:30:00Z', 'updated_at' => '2026-11-21T09:00:00Z'],
-    ];
-
     public function __construct(private RequestStack $requestStack) {}
 
-    /** @return list<array<string, string>> du plus récent au plus ancien */
+    /** @return list<array> du plus récent au plus ancien */
     public function tous(): array
     {
-        $liste = [...self::DONNEES, ...$this->session()];
+        $liste = array_values($this->session());
         usort($liste, fn($a, $b) => strcmp($b['created_at'], $a['created_at']));
 
         return $liste;
@@ -29,19 +23,16 @@ class SignalementsSimules
 
     public function parReference(string $reference): ?array
     {
-        foreach ($this->tous() as $signalement) {
-            if ($signalement['reference'] === strtoupper($reference)) {
-                return $signalement;
-            }
-        }
-
-        return null;
+        return $this->session()[strtoupper($reference)] ?? null;
     }
 
     public function memoriser(array $signalement): void
     {
-        $session = $this->requestStack->getSession();
-        $session->set(self::CLE_SESSION, [...$this->session(), $signalement]);
+        // Rangé par référence : un renvoi idempotent (même signalement) ne crée pas de doublon
+        $signalements = $this->session();
+        $signalements[$signalement['reference']] = $signalement;
+
+        $this->requestStack->getSession()->set(self::CLE_SESSION, $signalements);
     }
 
     private function session(): array

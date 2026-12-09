@@ -63,15 +63,9 @@ class SignalementController extends AbstractController
         if ($code !== '') {
             if (!preg_match('/^SIG-\d{3,}$/i', $code)) {
                 $erreur = 'Le code doit être de type SIG-XXX.';
-            } else {
-                try {
-                    $resultat = $this->api->parReference($code);
-                    if ($resultat === null) {
-                        $erreur = 'Aucun signalement avec ce code, vérifiez-le.';
-                    }
-                } catch (ErreurApi $e) {
-                    $erreur = $e->getMessage();
-                }
+            } elseif (null === $resultat = $this->signalements->parReference($code)) {
+                // Le jeton citoyen ne peut pas lire l'API (403) : on ne retrouve que les dépôts de la session
+                $erreur = 'Aucun signalement avec ce code, vérifiez-le.';
             }
         }
 
@@ -83,32 +77,11 @@ class SignalementController extends AbstractController
     }
 
     #[Route('', name: 'signalement_liste', methods: ['GET'])]
-    public function liste(Request $request): Response
+    public function liste(): Response
     {
-        $filtres = [
-            'category' => (string) $request->query->get('category', ''),
-            'district' => (string) $request->query->get('district', ''),
-            'status' => (string) $request->query->get('status', ''),
-            'date' => (string) $request->query->get('date', ''),
-            'code' => trim((string) $request->query->get('code', '')),
-            'titre' => trim((string) $request->query->get('titre', '')),
-        ];
-
-        $liste = array_values(array_filter($this->signalements->tous(), function (array $s) use ($filtres) {
-            return ($filtres['category'] === '' || $s['category'] === $filtres['category'])
-                && ($filtres['district'] === '' || $s['district'] === $filtres['district'])
-                && ($filtres['status'] === '' || $s['status'] === $filtres['status'])
-                && ($filtres['date'] === '' || str_starts_with($s['created_at'], $filtres['date']))
-                && ($filtres['code'] === '' || strcasecmp($s['reference'], $filtres['code']) === 0)
-                && ($filtres['titre'] === '' || mb_stripos($s['title'], $filtres['titre']) !== false);
-        }));
-
+        // Uniquement les signalements déposés par ce citoyen (la liste complète est dans le dashboard)
         return $this->render('signalement/liste.html.twig', [
-            'signalements' => $liste,
-            'filtres' => $filtres,
-            'categories' => NouveauSignalement::CATEGORIES,
-            'quartiers' => NouveauSignalement::QUARTIERS,
-            'filtres_actifs' => array_filter($filtres) !== [],
+            'signalements' => $this->signalements->tous(),
         ]);
     }
 }

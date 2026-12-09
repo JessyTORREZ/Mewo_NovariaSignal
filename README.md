@@ -97,6 +97,8 @@ symfony server:start
 
 Ouvrir http://127.0.0.1:8000/signalements/nouveau.
 
+L'API pédagogique (étape 1) doit être lancée pour déposer un signalement.
+
 Aucun fichier `.env.local` n'est nécessaire : le `.env` versionné suffit en développement. Aucune base de données n'est utilisée (le `DATABASE_URL` PostgreSQL du `.env` est la valeur par défaut de Symfony et n'est jamais sollicité).
 
 ### 4. Dashboard React (port 5173)
@@ -118,7 +120,15 @@ Aucun secret n'est versionné. Les fichiers `.env.example` donnent les valeurs d
 
 ### `citoyen/.env.example`
 
-Reprend les variables Symfony par défaut (`APP_ENV`, `APP_SECRET`, `DATABASE_URL`, `MESSENGER_TRANSPORT_DSN`, `MAILER_DSN`). L'application citoyenne **n'appelle pas encore l'API** : il n'existe ni variable d'adresse d'API ni jeton côté Symfony.
+Reprend les variables Symfony par défaut (`APP_ENV`, `APP_SECRET`, `DATABASE_URL`, `MESSENGER_TRANSPORT_DSN`, `MAILER_DSN`) et ajoute celles de l'API :
+
+```dotenv
+API_URL=http://127.0.0.1:3001/api/
+API_JETON_CITOYEN=demo-citoyen
+```
+
+- `API_URL` : adresse de l'API (le `/` final est obligatoire). C'est la **seule** variable à changer pour brancher l'application citoyenne sur une autre API.
+- `API_JETON_CITOYEN` : jeton envoyé par le client HTTP `api.client` (`config/packages/http_client.yaml`). Il n'est utilisé que côté serveur, jamais exposé au navigateur.
 
 ### `dashboard/.env.example`
 
@@ -144,7 +154,7 @@ L'API pédagogique n'a pas de connexion : chaque rôle correspond à un jeton fi
 
 | Jeton          | Rôle            | Droits                | Utilisé par                                      |
 | -------------- | --------------- | --------------------- | ------------------------------------------------ |
-| `demo-citoyen` | Habitant        | déposer (POST)        | prévu pour `citoyen/`, pas encore branché        |
+| `demo-citoyen` | Habitant        | déposer (POST)        | `citoyen/` (`.env`, client `api.client`)         |
 | `demo-agent`   | Agent municipal | lire, traiter (PATCH) | `dashboard/src/api/client.js` (profil `agent`)   |
 | `demo-lecteur` | Élu             | lire                  | `dashboard/src/api/client.js` (profil `lecteur`) |
 
@@ -158,29 +168,27 @@ Ce sont des jetons de démonstration uniquement.
 - **Simulé** : donnée écrite en dur ou conservée côté front, en attendant la route.
 - **À faire** : ni l'un ni l'autre.
 
-> ⚠️ Tableau à vérifier écran par écran avant chaque démonstration.
-
-| Écran                    | Route / source                                   | État    | Remarque                                                                                   |
-| ------------------------ | ------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------ |
-| Landing – FAQ            | `landing/data/faq.json`                          | Réel    | Contenu de secours dans le HTML si le JSON échoue                                          |
-| Citoyen – dépôt          | session Symfony (`SignalementsSimules::deposer`) | Simulé  | Le signalement est gardé en session, aucun `POST /api/signalements` n'est envoyé           |
-| Citoyen – liste          | 4 signalements en dur + session Symfony          | Simulé  | Mélange SIG-001 à SIG-004 écrits en dur et les dépôts de la session ; filtres côté serveur |
-| Citoyen – suivi          | même source que la liste                         | Simulé  | Le statut reste « Déposé » : il ne suit pas le traitement de l'agent                       |
-| Dashboard – liste        | `GET /api/signalements`                          | Réel    | La liste s'affiche, avec ref et statut en FR et ses états chargement, vide et erreur       |
-| Dashboard – détail       | `GET /api/signalements/{id}`                     | À faire |                                                                                            |
-| Dashboard – traitement   | `PATCH /api/signalements/{id}`                   | À faire |                                                                                            |
-| Dashboard – statistiques | `GET /api/stats`                                 | Réel    | Le total et la date de calcul (computed_at) sont affichés                                  |
+| Écran                      | Route / source                    | État    | Remarque                                                                                        |
+| -------------------------- | --------------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| Landing – FAQ              | `landing/data/faq.json`           | Réel    | Contenu de secours dans le HTML si le JSON échoue                                               |
+| Citoyen – dépôt            | `POST /api/signalements`          | Réel    | Jeton `demo-citoyen`, en-tête `Idempotency-Key` ; erreurs 422 et panne affichées dans le formulaire |
+| Citoyen – mes signalements | session Symfony (réponse du POST) | Simulé  | Uniquement les signalements déposés par le citoyen ; statut non mis à jour                      |
+| Citoyen – suivi            | session Symfony (réponse du POST) | Simulé  | `demo-citoyen` reçoit 403 en lecture : le statut reste « Déposé »                               |
+| Dashboard – liste          | `GET /api/signalements`           | Réel    | La liste s'affiche, avec ref et statut en FR et ses états chargement, vide et erreur            |
+| Dashboard – détail         | `GET /api/signalements/{id}`      | À faire |                                                                                                 |
+| Dashboard – traitement     | `PATCH /api/signalements/{id}`    | À faire |                                                                                                 |
+| Dashboard – statistiques   | `GET /api/stats`                  | Réel    | Le total et la date de calcul (computed_at) sont affichés                                       |
 
 ---
 
 ## Limites connues
 
-- **Suivi citoyen** : le jeton `demo-citoyen` reçoit un 403 sur toutes les lectures, et aucune route ne permet au citoyen de consulter ses signalements. Écart documenté dans `docs/contrat-api.yaml` (`x-ecarts`).
+- **Suivi citoyen simulé** : le jeton `demo-citoyen` reçoit un 403 sur toutes les lectures, et aucune route ne permet au citoyen de consulter ses signalements. Choix de l'équipe : l'application citoyenne n'utilise que ce jeton. « Mes signalements » et le suivi affichent le signalement renvoyé par l'API au dépôt, gardé en session : le statut reste « Déposé » même après le traitement de l'agent (essai E-SIG noté Simulé). Écart documenté dans `docs/contrat-api.yaml` (`x-ecarts`).
+- **Session Symfony** : « Mes signalements » et le suivi ne retrouvent que les signalements déposés dans la session en cours ; ils disparaissent à la fermeture du navigateur.
 - **Référence et id** : la route de détail attend un id numérique (`11`), alors que le citoyen ne connaît que sa référence (`SIG-011`).
 - **Données en mémoire** : tout redémarrage de l'API efface les signalements créés.
-- **Application citoyenne non branchée à l'API** : dépôt, liste et suivi passent par le service `SignalementsSimules` (session Symfony). Les signalements déposés disparaissent avec la session et n'apparaissent pas côté API.
 - **Lien landing → citoyen cassé** : le bouton « Signaler un problème » utilise un chemin relatif (`/signalements/nouveau`) et renvoie une 404 quand la landing est servie sur le port 8080 (critère CA-05 non rempli).
-- **Dashboard non implémenté** : seul le client API (`src/api/client.js`) est écrit. `App.jsx` affiche un écran provisoire ; les composants (`ListeSignalements`, `FiltresSignalements`, `PanneauStatistiques`, `EtatRequete`), le hook `useRequete`, l'adaptateur `signalements.js` et `domain/statuts.js` ne contiennent qu'un commentaire.
+- **Dashboard partiel** : liste et statistiques branchées sur l'API ; filtres (`FiltresSignalements`), détail, traitement (PATCH) et annulation des requêtes (`AbortController`) restent à faire.
 
 ---
 
@@ -202,7 +210,7 @@ Ce sont des jetons de démonstration uniquement.
 | [`docs/maquettes/`](docs/maquettes/)             | Maquettes annotées mobile first (360 px)                                                      |
 | [`docs/contrat-api.yaml`](docs/contrat-api.yaml) | Contrat d'interface avec l'API pédagogique (version 0.2.0), écarts constatés (`x-ecarts`)     |
 | [`docs/chantiers/`](docs/chantiers/)             | Sujets des chantiers 1 à 4                                                                    |
-| `docs/recette.md`                                | Essais réalisés, commit testé, statut et preuve : **à créer**                                 |
+| [`docs/recette.md`](docs/recette.md)             | Essais réalisés, commit testé, statut et preuve : **à remplir**                               |
 
 ---
 
