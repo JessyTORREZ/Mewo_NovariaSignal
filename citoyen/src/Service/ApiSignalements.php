@@ -9,7 +9,10 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 // Le seul endroit de l'application citoyenne qui appelle l'API
 class ApiSignalements
 {
-    public function __construct(private HttpClientInterface $apiClient) {}
+    public function __construct(
+        private HttpClientInterface $apiClient,
+        private HttpClientInterface $apiLectureClient,
+    ) {}
 
     /** @return array le signalement créé, tel que renvoyé par l'API */
     public function deposer(NouveauSignalement $donnees): array
@@ -39,5 +42,38 @@ class ApiSignalements
         }
 
         throw new ErreurApi('Le service est momentanément indisponible, veuillez réessayer.', $statut);
+    }
+
+    /** @return array|null le signalement complet (avec history), ou null si la référence n'existe pas */
+    public function parReference(string $reference): ?array
+    {
+        $reference = strtoupper($reference);
+        $liste = $this->lire('signalements', ['q' => $reference]);
+
+        // q cherche aussi dans les titres : on garde seulement la référence exacte
+        foreach ($liste['data'] ?? [] as $resume) {
+            if ($resume['reference'] === $reference) {
+                return $this->lire('signalements/' . $resume['id']);
+            }
+        }
+
+        return null;
+    }
+
+    private function lire(string $chemin, array $parametres = []): array
+    {
+        try {
+            $reponse = $this->apiLectureClient->request('GET', $chemin, ['query' => $parametres]);
+            $statut = $reponse->getStatusCode();
+            $corps = $reponse->toArray(false);
+        } catch (ExceptionInterface) {
+            throw new ErreurApi('Le service est injoignable, veuillez réessayer.', 0);
+        }
+
+        if ($statut !== 200) {
+            throw new ErreurApi('Suivi momentanément indisponible, veuillez réessayer.', $statut);
+        }
+
+        return $corps;
     }
 }

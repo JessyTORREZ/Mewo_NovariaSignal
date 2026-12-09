@@ -26,6 +26,17 @@
         {% elseif resultat %}
         <h2 class="visuellement-cache">Résultat</h2>
         {% include 'signalement/_carte.html.twig' with {s: resultat, titre_niveau: 'h3'} only %}
+        {% if resultat.history is defined and resultat.history is not empty %}
+        <h3 id="titre-historique">Historique</h3>
+        <ol class="historique" aria-labelledby="titre-historique">
+            {% for etape in resultat.history %}
+            <li>
+                {% include 'signalement/_statut.html.twig' with {status: etape.status} only %}
+                le <time datetime="{{ etape.at }}">{{ etape.at|date('d/m/Y à H\\hi', 'Europe/Paris') }}</time>
+            </li>
+            {% endfor %}
+        </ol>
+        {% endif %}
         {% else %}
         <p class="etat-vide">Saisissez le code reçu lors du dépôt pour connaître l'avancement de votre signalement.</p>
         {% endif %}

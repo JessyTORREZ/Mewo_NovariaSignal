@@ -1,8 +1,15 @@
 framework:
     http_client:
         scoped_clients:
+            # Dépôt : jeton citoyen (droit « déposer »)
             api.client:
                 base_uri: "%env(API_URL)%"
                 headers:
                     Accept: "application/json"
                     Authorization: "Bearer %env(API_JETON_CITOYEN)%"
+            # Suivi : jeton lecteur, utilisé uniquement côté serveur (écart au contrat)
+            api.lecture.client:
+                base_uri: "%env(API_URL)%"
+                headers:
+                    Accept: "application/json"
+                    Authorization: "Bearer %env(API_JETON_LECTURE)%"

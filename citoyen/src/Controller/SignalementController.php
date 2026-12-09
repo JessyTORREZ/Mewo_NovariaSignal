@@ -63,8 +63,15 @@ class SignalementController extends AbstractController
         if ($code !== '') {
             if (!preg_match('/^SIG-\d{3,}$/i', $code)) {
                 $erreur = 'Le code doit être de type SIG-XXX.';
-            } elseif (null === $resultat = $this->signalements->parReference($code)) {
-                $erreur = 'Aucun signalement avec ce code, vérifiez-le.';
+            } else {
+                try {
+                    $resultat = $this->api->parReference($code);
+                    if ($resultat === null) {
+                        $erreur = 'Aucun signalement avec ce code, vérifiez-le.';
+                    }
+                } catch (ErreurApi $e) {
+                    $erreur = $e->getMessage();
+                }
             }
         }
 
