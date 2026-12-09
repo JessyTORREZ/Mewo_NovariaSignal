@@ -2,7 +2,6 @@
 
 namespace App\Service;
 
-use App\Dto\NouveauSignalement;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 
@@ -39,23 +38,10 @@ class SignalementsSimules
         return null;
     }
 
-    public function deposer(NouveauSignalement $donnees): array
+    public function memoriser(array $signalement): void
     {
-        $maintenant = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z');
-        $signalement = [
-            'reference' => sprintf('SIG-%03d', count(self::DONNEES) + count($this->session()) + 1),
-            'title' => trim($donnees->title),
-            'category' => $donnees->category,
-            'district' => $donnees->district,
-            'status' => 'submitted',
-            'created_at' => $maintenant,
-            'updated_at' => $maintenant,
-        ];
-
         $session = $this->requestStack->getSession();
         $session->set(self::CLE_SESSION, [...$this->session(), $signalement]);
-
-        return $signalement;
     }
 
     private function session(): array

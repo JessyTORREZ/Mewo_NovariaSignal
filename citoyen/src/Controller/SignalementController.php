@@ -4,8 +4,11 @@ namespace App\Controller;
 
 use App\Dto\NouveauSignalement;
 use App\Form\SignalementType;
+use App\Service\ApiSignalements;
+use App\Service\ErreurApi;
 use App\Service\SignalementsSimules;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -13,7 +16,10 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/signalements')]
 class SignalementController extends AbstractController
 {
-    public function __construct(private SignalementsSimules $signalements) {}
+    public function __construct(
+        private SignalementsSimules $signalements,
+        private ApiSignalements $api,
+    ) {}
 
     #[Route('/nouveau', name: 'signalement_nouveau', methods: ['GET', 'POST'])]
     public function nouveau(Request $request): Response
@@ -24,14 +30,24 @@ class SignalementController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $signalement = $this->signalements->deposer($donnees);
-            $this->addFlash('succes', sprintf('Signalement envoyé. Notez votre code : %s', $signalement['reference']));
+            try {
+                $signalement = $this->api->deposer($donnees);
+                $this->signalements->memoriser($signalement);
+                $this->addFlash('succes', sprintf('Signalement envoyé. Notez votre code : %s', $signalement['reference']));
 
-            return $this->redirectToRoute(
-                'signalement_suivi',
-                ['code' => $signalement['reference']],
-                Response::HTTP_SEE_OTHER
-            );
+                return $this->redirectToRoute(
+                    'signalement_suivi',
+                    ['code' => $signalement['reference']],
+                    Response::HTTP_SEE_OTHER,
+                );
+            } catch (ErreurApi $erreur) {
+                $form->addError(new FormError($erreur->getMessage()));
+                foreach ($erreur->champs as $champ => $message) {
+                    if ($form->has($champ)) {
+                        $form->get($champ)->addError(new FormError($message));
+                    }
+                }
+            }
         }
 
         return $this->render('signalement/nouveau.html.twig', ['form' => $form]);
