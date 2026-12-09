@@ -8,7 +8,7 @@ export default function App() {
       <h1>Bonjour</h1>
       <p>Statut : {liste.statut}</p>
       {liste.erreur && <p>{liste.erreur.message}</p>}
-      <button onClick={liste.relancer}>Rafraîchir</button>
+      <button onClick={liste.relancer}>Réessayer</button>
       <ul>
         {liste.donnees?.map((signalement) => (
           <li key={signalement.id}>{signalement.titre}</li>
