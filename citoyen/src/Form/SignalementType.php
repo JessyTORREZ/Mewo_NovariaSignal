@@ -9,6 +9,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 
 class SignalementType extends AbstractType
 {
@@ -39,7 +40,8 @@ class SignalementType extends AbstractType
                     'data-compteur-target' => 'champ',
                     'data-action' => 'input->compteur#maj',
                 ],
-            ]);
+            ])
+            ->add('cleIdempotence', HiddenType::class);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

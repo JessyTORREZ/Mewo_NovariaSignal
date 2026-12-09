@@ -35,4 +35,7 @@ class NouveauSignalement
     #[Assert\NotBlank(message: 'La description est obligatoire.', normalizer: 'trim')]
     #[Assert\Length(min: 20, max: 1000, normalizer: 'trim', minMessage: 'La description doit contenir au moins {{ limit }} caractères.', maxMessage: 'La description doit contenir au plus {{ limit }} caractères.')]
     public ?string $description = null;
+
+    #[Assert\NotBlank(message: 'Le formulaire a expiré, rechargez la page.')]
+    public ?string $cleIdempotence = null;
 }

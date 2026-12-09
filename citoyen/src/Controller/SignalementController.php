@@ -19,6 +19,7 @@ class SignalementController extends AbstractController
     public function nouveau(Request $request): Response
     {
         $donnees = new NouveauSignalement();
+        $donnees->cleIdempotence = bin2hex(random_bytes(16));
         $form = $this->createForm(SignalementType::class, $donnees);
         $form->handleRequest($request);
 
