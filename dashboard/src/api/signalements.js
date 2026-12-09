@@ -25,6 +25,24 @@ export async function listerSignalements(filtres, profil, signal) {
   return reponse.data.map(versSignalement);
 }
 
+// Change le statut d'un signalement (PATCH) et renvoie le signalement mis à jour par le serveur
+export async function changerStatut(id, statut, profil) {
+  try {
+    const api = await requeteApi(`/signalements/${id}`, {
+      profil,
+      methode: "PATCH",
+      corps: { status: statut },
+    });
+    return versSignalement(api);
+  } catch (erreur) {
+    // 409 : l'API renvoie l'état réel du signalement, on le traduit pour l'interface
+    if (erreur.statut === 409 && erreur.details?.current) {
+      erreur.etatReel = versSignalement(erreur.details.current);
+    }
+    throw erreur;
+  }
+}
+
 export async function lireStatistiques(profil, signal) {
   const api = await requeteApi("/stats", { profil, signal });
   return {

@@ -24,6 +24,12 @@ export default function App() {
   );
   const stats = useRequete((signal) => lireStatistiques("agent", signal), []);
 
+  // Après une action réussie, on relit ce que dit le serveur au lieu de modifier la liste à la main
+  function apresAction() {
+    liste.relancer();
+    stats.relancer();
+  }
+
   return (
     <main>
       <h1>Bonjour</h1>
@@ -40,7 +46,7 @@ export default function App() {
         estVide={liste.donnees?.length === 0}
         messageVide="Aucun signalement ne correspond à ces filtres"
       >
-        <ListeSignalements signalements={liste.donnees} />
+        <ListeSignalements signalements={liste.donnees} onMisAJour={apresAction} />
       </EtatRequete>
     </main>
   );
