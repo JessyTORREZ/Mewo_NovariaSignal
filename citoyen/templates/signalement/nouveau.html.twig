@@ -25,7 +25,11 @@
     </div>
     {% endif %}
 
-    {{ form_start(form, {attr: {class: 'formulaire'}}) }}
+    {{ form_start(form, {attr: {
+    class: 'formulaire',
+    'data-controller': 'envoi-unique',
+    'data-action': 'submit->envoi-unique#envoyer'
+    }}) }}
 
     {{ form_row(form.title) }}
 
@@ -39,7 +43,7 @@
         <p class="champ__compteur" data-compteur-target="sortie"></p>
     </div>
 
-    <button type="submit" class="bouton bouton--envoyer">Envoyer</button>
+    <button type="submit" class="bouton bouton--envoyer" data-envoi-unique-target="bouton">Envoyer</button>
     {{ form_end(form) }}
 </section>
 {% endblock %}
