@@ -31,14 +31,14 @@ Interfaces de Novaria Signal, service de signalement de problèmes dans l'espace
 
 ## Ce que contient le dépôt
 
-| Dossier            | Interface                                              | Public        | Techno                                       | Port |
-| ------------------ | ------------------------------------------------------ | ------------- | -------------------------------------------- | ---- |
-| `landing/`         | Page de présentation                                   | Tout le monde | HTML, CSS, JS natifs                         | 8080 |
-| `citoyen/`         | Application citoyenne (dépôt, mes signalements, suivi) | Habitant      | Symfony 7.4 LTS, Twig, Symfony UX (Stimulus) | 8000 |
-| `dashboard/`       | Dashboard de traitement et statistiques                | Agent, élu    | React + Vite                                 | 5173 |
-| `api-pedagogique/` | API Node.js du kit, données fictives en mémoire        | –             | Node.js, sans dépendance                     | 3001 |
-| `docs/`            | Parcours, maquettes, contrat d'API, sujets des chantiers | –           | Markdown, YAML                               | –    |
-| `verification/`    | Preuves de recette (vide pour l'instant)               | –             | –                                            | –    |
+| Dossier            | Interface                                                | Public        | Techno                                       | Port |
+| ------------------ | -------------------------------------------------------- | ------------- | -------------------------------------------- | ---- |
+| `landing/`         | Page de présentation                                     | Tout le monde | HTML, CSS, JS natifs                         | 8080 |
+| `citoyen/`         | Application citoyenne (dépôt, mes signalements, suivi)   | Habitant      | Symfony 7.4 LTS, Twig, Symfony UX (Stimulus) | 8000 |
+| `dashboard/`       | Dashboard de traitement et statistiques                  | Agent, élu    | React + Vite                                 | 5173 |
+| `api-pedagogique/` | API Node.js du kit, données fictives en mémoire          | –             | Node.js, sans dépendance                     | 3001 |
+| `docs/`            | Parcours, maquettes, contrat d'API, sujets des chantiers | –             | Markdown, YAML                               | –    |
+| `verification/`    | Preuves de recette (vide pour l'instant)                 | –             | –                                            | –    |
 
 `api-pedagogique/` **n'est pas notre produit** : c'est l'API fournie par le kit, que consomment nos écrans pendant le PFR. Nos interfaces doivent pouvoir changer d'API en modifiant une seule variable.
 
@@ -142,9 +142,9 @@ Le bouton « Signaler un problème » de la landing pointe vers `/signalements/n
 
 L'API pédagogique n'a pas de connexion : chaque rôle correspond à un jeton fixe, envoyé dans l'en-tête `Authorization: Bearer <jeton>`.
 
-| Jeton          | Rôle            | Droits                | Utilisé par                                     |
-| -------------- | --------------- | --------------------- | ----------------------------------------------- |
-| `demo-citoyen` | Habitant        | déposer (POST)        | prévu pour `citoyen/`, pas encore branché       |
+| Jeton          | Rôle            | Droits                | Utilisé par                                      |
+| -------------- | --------------- | --------------------- | ------------------------------------------------ |
+| `demo-citoyen` | Habitant        | déposer (POST)        | prévu pour `citoyen/`, pas encore branché        |
 | `demo-agent`   | Agent municipal | lire, traiter (PATCH) | `dashboard/src/api/client.js` (profil `agent`)   |
 | `demo-lecteur` | Élu             | lire                  | `dashboard/src/api/client.js` (profil `lecteur`) |
 
@@ -160,16 +160,16 @@ Ce sont des jetons de démonstration uniquement.
 
 > ⚠️ Tableau à vérifier écran par écran avant chaque démonstration.
 
-| Écran                      | Route / source                                        | État    | Remarque                                                                                   |
-| -------------------------- | ----------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------ |
-| Landing – FAQ              | `landing/data/faq.json`                               | Réel    | Contenu de secours dans le HTML si le JSON échoue                                          |
-| Citoyen – dépôt            | session Symfony (`SignalementsSimules::deposer`)      | Simulé  | Le signalement est gardé en session, aucun `POST /api/signalements` n'est envoyé           |
-| Citoyen – liste            | 4 signalements en dur + session Symfony               | Simulé  | Mélange SIG-001 à SIG-004 écrits en dur et les dépôts de la session ; filtres côté serveur |
-| Citoyen – suivi            | même source que la liste                              | Simulé  | Le statut reste « Déposé » : il ne suit pas le traitement de l'agent                       |
-| Dashboard – liste          | `GET /api/signalements`                               | À faire | Seul le client API (`client.js`) existe ; l'écran affiche « Bonjour »                      |
-| Dashboard – détail         | `GET /api/signalements/{id}`                          | À faire |                                                                                            |
-| Dashboard – traitement     | `PATCH /api/signalements/{id}`                        | À faire |                                                                                            |
-| Dashboard – statistiques   | `GET /api/stats`                                      | À faire | Prévu : date de calcul affichée (`computed_at`)                                            |
+| Écran                    | Route / source                                   | État    | Remarque                                                                                   |
+| ------------------------ | ------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------ |
+| Landing – FAQ            | `landing/data/faq.json`                          | Réel    | Contenu de secours dans le HTML si le JSON échoue                                          |
+| Citoyen – dépôt          | session Symfony (`SignalementsSimules::deposer`) | Simulé  | Le signalement est gardé en session, aucun `POST /api/signalements` n'est envoyé           |
+| Citoyen – liste          | 4 signalements en dur + session Symfony          | Simulé  | Mélange SIG-001 à SIG-004 écrits en dur et les dépôts de la session ; filtres côté serveur |
+| Citoyen – suivi          | même source que la liste                         | Simulé  | Le statut reste « Déposé » : il ne suit pas le traitement de l'agent                       |
+| Dashboard – liste        | `GET /api/signalements`                          | Réel    | La liste s'affiche, avec ref et statut en FR et ses états chargement, vide et erreur       |
+| Dashboard – détail       | `GET /api/signalements/{id}`                     | À faire |                                                                                            |
+| Dashboard – traitement   | `PATCH /api/signalements/{id}`                   | À faire |                                                                                            |
+| Dashboard – statistiques | `GET /api/stats`                                 | Réel    | Le total et la date de calcul (computed_at) sont affichés                                  |
 
 ---
 
@@ -187,6 +187,7 @@ Ce sont des jetons de démonstration uniquement.
 ## Vérifications et performances
 
 ### 1. Vérifications de la landing page
+
 - **Validateur W3C (HTML / CSS) :** aucune erreur détectée.
 - **JavaScript & Accessibilité :** menu mobile progressif testé avec et sans JS, navigation complète au clavier (lien d'évitement, `Tab`, `Entrée`, `Échap` avec retour du focus).
 - **Audit Lighthouse :** Performances `100` | Accessibilité `100` | Bonnes pratiques `96` | SEO `90`.
