@@ -1,4 +1,6 @@
 import { listerSignalements } from "./api/signalements";
+import EtatRequete from "./components/EtatRequete";
+import ListeSignalements from "./components/ListeSignalements";
 import { useRequete } from "./hooks/useRequete";
 
 export default function App() {
@@ -6,14 +8,13 @@ export default function App() {
   return (
     <main>
       <h1>Bonjour</h1>
-      <p>Statut : {liste.statut}</p>
-      {liste.erreur && <p>{liste.erreur.message}</p>}
-      <button onClick={liste.relancer}>Réessayer</button>
-      <ul>
-        {liste.donnees?.map((signalement) => (
-          <li key={signalement.id}>{signalement.titre}</li>
-        ))}
-      </ul>
+      <EtatRequete
+        {...liste}
+        estVide={liste.donnees?.length === 0}
+        messageVide="Aucun signalement ne correspond à ces filtres"
+      >
+        <ListeSignalements signalements={liste.donnees} />
+      </EtatRequete>
     </main>
   );
 }
