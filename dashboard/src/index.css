@@ -1,0 +1,414 @@
+:root {
+    --violet: #4b3bc4;
+    --bleu: #0b5cad;
+    --bleu-clair: #dcecfb;
+    --orange: #a14a00;
+    --orange-bord: #e07b00;
+    --orange-fond: #fff3dc;
+    --rouge: #b3261e;
+    --rouge-fond: #fdecec;
+    --vert: #1e6b2e;
+    --vert-bord: #2e9a44;
+    --vert-fond: #e8f6ea;
+    --jaune-bord: #e0b400;
+    --jaune-fond: #fff8db;
+    --jaune-texte: #6b5200;
+    --gris: #555;
+    --gris-bord: #8a8a8a;
+    --texte: #1a1a1a;
+    --fond: #fff;
+    --rayon: 0.75rem;
+    --cible: 2.75rem;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family:
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    line-height: 1.5;
+    color: var(--texte);
+    background: var(--fond);
+}
+
+/* Permet au footer de rester collé en bas de la fenêtre dans React */
+#root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+:focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: 2px;
+}
+
+.visuellement-cache {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --- En-Tête --- */
+
+.entete {
+    background: var(--bleu-clair);
+    border-bottom: 3px solid var(--violet);
+}
+
+.entete-interieur {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 75rem;
+    margin: 0 auto;
+    padding: 0.5rem 1rem;
+}
+
+.entete-retour,
+.logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--cible);
+    min-width: var(--cible);
+    color: var(--violet);
+    text-decoration: none;
+    border-radius: 0.25rem;
+}
+
+.logo {
+    gap: 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+/* --- Contenu Principal --- */
+
+.contenu {
+    flex: 1;
+    width: 100%;
+    max-width: 75rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 2rem;
+}
+
+.contenu:focus {
+    outline: none;
+}
+
+.titre-page {
+    display: inline-block;
+    margin: 0 0 1.25rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--bleu);
+    border-bottom: 3px solid CurrentColor;
+}
+
+/* --- Filtres --- */
+
+.filtres {
+    margin-bottom: 1.5rem;
+}
+
+.filtres-titre {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.champ label {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="date"],
+select {
+    width: 100%;
+    min-height: var(--cible);
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    color: var(--texte);
+    background: #fff;
+    border: 2px solid var(--gris-bord);
+    border-radius: 0.5rem;
+}
+
+input:focus-visible,
+select:focus-visible {
+    border-color: var(--violet);
+}
+
+/* --- Compteur --- */
+
+.compteur {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    margin: 0 0 1rem;
+}
+
+#compteur-signalement {
+    margin: 0;
+    color: var(--rouge);
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+#date-calcul {
+    margin: 0;
+    color: var(--gris);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+#date-calcul strong 
+{ 
+    font-weight: 700; 
+}
+
+/* --- Boutons --- */
+
+.bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--cible);
+    padding: 0.5rem 1.25rem;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    border: 2px solid transparent;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.bouton-carte {
+    color: var(--texte);
+    background: #fff;
+    border-color: currentColor;
+}
+
+.bouton-carte:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.bouton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.bouton-neutre {
+    color: var(--texte);
+    background: #eee;
+    border-color: var(--gris-bord);
+}
+
+/* --- Grille & Cartes --- */
+
+.grille-cartes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.carte {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1rem;
+    border: 3px solid var(--gris-bord);
+    border-radius: var(--rayon);
+    background: #f9f9f9;
+}
+
+.carte-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+}
+
+.carte-code {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.carte-titre {
+    margin: 0.35rem 0 0.75rem;
+    font-weight: 600;
+}
+
+.carte-infos {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+}
+
+.carte-infos div {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.carte-infos dt::after {
+    content: " :";
+}
+
+.carte__infos p {
+    margin: 0.15rem 0;
+}
+
+.carte-actions {
+    margin-top: auto;
+    padding-top: 0.5rem;
+}
+
+/* --- Couleurs par statut --- */
+
+.statut {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.carte--resolved {
+    border-color: var(--vert-bord);
+    background: var(--vert-fond);
+}
+.statut--resolved {
+    color: var(--vert);
+}
+
+.carte--in_progress {
+    border-color: var(--jaune-bord);
+    background: var(--jaune-fond);
+}
+.statut--in_progress {
+    color: var(--jaune-texte);
+}
+
+.carte--rejected {
+    border-color: var(--rouge);
+    background: var(--rouge-fond);
+}
+.statut--rejected {
+    color: var(--rouge);
+}
+
+.carte--submitted {
+    border-color: var(--bleu);
+    background: #eef5fd;
+}
+.statut--submitted {
+    color: var(--bleu);
+}
+
+/* --- États & Alertes --- */
+
+.etat-vide {
+    padding: 1rem;
+    color: var(--gris);
+    background: #f5f5f5;
+    border-radius: var(--rayon);
+}
+
+.alerte {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid;
+    border-radius: 0.25rem;
+}
+
+.alerte p {
+    margin: 0;
+}
+.alerte--succes {
+    color: var(--vert);
+    background: var(--vert-fond);
+    border-color: var(--vert-bord);
+    font-weight: 600;
+}
+.alerte--erreur {
+    color: var(--rouge);
+    background: var(--rouge-fond);
+    border-color: var(--rouge);
+}
+
+/* --- Pied de page --- */
+
+.pied-de-page {
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--fond);
+    background: var(--violet);
+}
+
+.pied-de-page .logo {
+    color: var(--fond);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.pied-de-page p {
+    margin: 0;
+}
+
+/* --- pour affichage sur mobile --- */
+@media (min-width: 48rem) {
+.contenu {
+    padding: 2rem 1.5rem 3rem;
+}
+.titre-page {
+    font-size: 1.6rem;
+}
+.filtres-grille {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 1rem;
+}
+.grille-cartes {
+    grid-template-columns: repeat(2, 1fr);
+}
+}
+
+@media (min-width: 64rem) {
+.grille-cartes {
+    grid-template-columns: repeat(4, 1fr);
+}
+}
