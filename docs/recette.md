@@ -19,7 +19,7 @@
 
 | ID | Critère | Parcours / action | Résultat attendu | Résultat observé | Statut | Preuve | Action corrective |
 |---|---|---|---|---|---|---|---|
-| E-01 | CA-01 | Landing, clavier seul | lien d'évitement en premier | | | <capture, vidéo, sortie Playwright> | |
+| E-01 | CA-01 | Landing, clavier seul | lien d'évitement en premier | Au 1er Tab, « Aller au contenu » apparaît en haut à gauche, avant tout autre élément | Réussi | [Capture](../verification/screenshots/E01.png) | — |
 | E-02 | CA-02 | Formulaire citoyen, titre de 3 caractères | 422, erreur sous le champ, saisies conservées | | | <onglet Réseau> | |
 | E-03 | CA-03 | Dashboard, « Prendre en charge » | statut changé après réponse serveur | SIG-009 : le bouton affiche « Enregistrement… » et la carte reste « Nouveau » pendant l'envoi ; « En cours » après le PATCH 200 | Réussi | [capture](../verification/screenshots/E03.jpg) | |
 | E-04 | CA-04 | Deux onglets, même signalement | message de conflit 409 + état réel | SIG-010 : « Un collègue a déjà traité ce signalement. État réel : En cours. » ; la carte garde le badge « Nouveau » et son bouton | Réussi | [capture](../verification/screenshots/E04.jpg) | Rafraîchir la carte après un 409 (Jessy, <date>) |
