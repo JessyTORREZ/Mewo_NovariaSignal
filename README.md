@@ -162,10 +162,10 @@ C'est la **seule** ligne à changer selon l'environnement. Dans le HTML, les lie
 
 L'API pédagogique n'a pas de connexion : chaque rôle correspond à un jeton fixe, envoyé dans l'en-tête `Authorization: Bearer <jeton>`.
 
-| Jeton          | Rôle            | Droits                | Utilisé par                                      |
-| -------------- | --------------- | --------------------- | ------------------------------------------------ |
-| `demo-citoyen` | Habitant        | déposer (POST)        | `citoyen/` (`.env`, client `api.client`)         |
-| `demo-agent`   | Agent municipal | lire, traiter (PATCH) | `dashboard/src/api/client.js` (profil `agent`)   |
+| Jeton          | Rôle            | Droits                | Utilisé par                                                                                        |
+| -------------- | --------------- | --------------------- | -------------------------------------------------------------------------------------------------- |
+| `demo-citoyen` | Habitant        | déposer (POST)        | `citoyen/` (`.env`, client `api.client`)                                                           |
+| `demo-agent`   | Agent municipal | lire, traiter (PATCH) | `dashboard/src/api/client.js` (profil `agent`)                                                     |
 | `demo-lecteur` | Élu             | lire                  | `dashboard/src/api/client.js` (profil `lecteur`) ; `citoyen/` (client `api.lecture.client`, suivi) |
 
 Ce sont des jetons de démonstration uniquement.
@@ -178,17 +178,17 @@ Ce sont des jetons de démonstration uniquement.
 - **Simulé** : donnée écrite en dur ou conservée côté front, en attendant la route.
 - **À faire** : ni l'un ni l'autre.
 
-| Écran                      | Route / source                    | État    | Remarque                                                                                        |
-| -------------------------- | --------------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
-| Landing – FAQ              | `landing/data/faq.json`           | Réel    | Contenu de secours dans le HTML si le JSON échoue                                               |
-| Citoyen – dépôt            | `POST /api/signalements`          | Réel    | Jeton `demo-citoyen`, en-tête `Idempotency-Key` ; erreurs 422 et panne affichées dans le formulaire |
-| Citoyen – mes signalements | session + `GET /signalements/{id}` | Réel    | La session garde la liste des dépôts ; les statuts sont relus dans l'API à chaque affichage     |
-| Citoyen – suivi            | `GET /api/signalements` (+ `/{id}`) | Réel    | Statut et historique relus à chaque affichage, avec le jeton `demo-lecteur` côté serveur        |
-| Dashboard – liste          | `GET /api/signalements`           | Réel    | Recherche, filtres, annulation des requêtes ; états chargement, vide et erreur                  |
-| Dashboard – détail         | `GET /api/signalements/{id}`      | À faire |                                                                                                 |
-| Dashboard – prise en charge | `PATCH /api/signalements/{id}`    | Réel    | « Prendre en charge » : statut changé après la réponse du serveur, conflit 409 expliqué         |
-| Dashboard – résolution     | `PATCH /api/signalements/{id}`    | Réel    | « Marquer comme résolu », proposé seulement sur un signalement « En cours »                     |
-| Dashboard – statistiques   | `GET /api/stats`                  | Réel    | Le total et la date de calcul (computed_at) sont affichés                                       |
+| Écran                       | Route / source                      | État    | Remarque                                                                                            |
+| --------------------------- | ----------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| Landing – FAQ               | `landing/data/faq.json`             | Réel    | Contenu de secours dans le HTML si le JSON échoue                                                   |
+| Citoyen – dépôt             | `POST /api/signalements`            | Réel    | Jeton `demo-citoyen`, en-tête `Idempotency-Key` ; erreurs 422 et panne affichées dans le formulaire |
+| Citoyen – mes signalements  | session + `GET /signalements/{id}`  | Réel    | La session garde la liste des dépôts ; les statuts sont relus dans l'API à chaque affichage         |
+| Citoyen – suivi             | `GET /api/signalements` (+ `/{id}`) | Réel    | Statut et historique relus à chaque affichage, avec le jeton `demo-lecteur` côté serveur            |
+| Dashboard – liste           | `GET /api/signalements`             | Réel    | Recherche, filtres, annulation des requêtes ; états chargement, vide et erreur                      |
+| Dashboard – détail          | `GET /api/signalements/{id}`        | À faire |                                                                                                     |
+| Dashboard – prise en charge | `PATCH /api/signalements/{id}`      | Réel    | « Prendre en charge » : statut changé après la réponse du serveur, conflit 409 expliqué             |
+| Dashboard – résolution      | `PATCH /api/signalements/{id}`      | À faire | Le bouton « Marquer comme résolu » manque : dernier maillon de l'essai E-SIG                        |
+| Dashboard – statistiques    | `GET /api/stats`                    | Réel    | Le total et la date de calcul (computed_at) sont affichés                                           |
 
 ---
 
@@ -199,7 +199,7 @@ Ce sont des jetons de démonstration uniquement.
 - **Référence et id** : la route de détail attend un id numérique (`11`), alors que le citoyen ne connaît que sa référence (`SIG-011`). Le suivi cherche d'abord la référence (`?q=`), puis lit le détail : deux requêtes par consultation.
 - **Données en mémoire** : tout redémarrage de l'API efface les signalements créés.
 - **Lien landing → citoyen sans JavaScript** : l'adresse de l'application citoyenne est ajoutée par JavaScript. Sans lui, le lien reste relatif (`/signalements/nouveau`) et renvoie une 404 en local, où la landing et Symfony n'ont pas le même port. Il fonctionne si les deux partagent le même domaine.
-- **Dashboard partiel** : reste à faire la vue détail avec l'historique. L'API permet aussi de passer un signalement « Nouveau » à « Non retenu », mais aucun bouton ne le propose.
+- **Dashboard partiel** : restent à faire « Marquer comme résolu » et la vue détail avec l'historique.
 
 ---
 
@@ -235,10 +235,8 @@ npm run rapport     # ouvre le dernier rapport HTML
 
 Aucun serveur n'est à démarrer : Playwright lance l'API pédagogique (port 3101) et le dashboard (port 5273), puis les arrête. Ces ports sont réservés aux tests, et l'API repart de ses données d'origine à chaque lancement.
 
-**Avant de lancer les tests, arrêter le dashboard (port 5173) s'il tourne** : Vite refuse une deuxième instance du même projet (« Found another Vite dev process »).
-
-| Essai | Critère | Ce qui est vérifié |
-| ----- | ------- | ------------------ |
+| Essai | Critère | Ce qui est vérifié                                                                                             |
+| ----- | ------- | -------------------------------------------------------------------------------------------------------------- |
 | E-03  | CA-03   | « Prendre en charge » : le statut passe à « En cours » après réponse du serveur, et y reste après rechargement |
 
 Le rapport et les captures (`playwright-report/`, `test-results/`) ne sont pas versionnés et sont remplacés à chaque lancement.
