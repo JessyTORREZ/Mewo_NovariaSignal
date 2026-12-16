@@ -3,7 +3,7 @@
 > Trame du **Chantier 4** (9 décembre après-midi, CIT 06). À placer dans `docs/recette.md`.
 > Chaque essai renvoie à un critère du Chantier 1 (`docs/parcours.md`) et au **commit testé**.
 
-**Version testée :** `bf94128` sur la branche `main` · **Date :** 16/12/2026 · **Testeur :** Kilian (E-03 à E-06) ; <testeurs des autres essais>
+**Version testée :** `bf94128` sur la branche `main` · **Date :** 16/12/2026 · **Testeur :** Jessy (E-01, E-07 et E0-8) Guillaume (E-02) Kilian (E-03 à E-06)Kilian (E-03 à E-06) ; <testeurs des autres essais>
 **Environnement :** Node 22.14.0, PHP 8.6.0, navigateur Firefox <version> · **API :** API pédagogique, port 3001
 
 ## Statuts possibles
@@ -19,8 +19,8 @@
 
 | ID | Critère | Parcours / action | Résultat attendu | Résultat observé | Statut | Preuve | Action corrective |
 |---|---|---|---|---|---|---|---|
-| E-01 | CA-01 | Landing, clavier seul | lien d'évitement en premier | Au 1er Tab, « Aller au contenu » apparaît en haut à gauche, avant tout autre élément | Réussi | [Capture](recette/E01.png) | — |
-| E-02 | CA-02 | Formulaire citoyen, titre de 3 caractères | 422, erreur sous le champ, saisies conservées | Titre « abc » : POST 422, « Le titre doit contenir au moins 5 caractères. » sous le champ et dans le récapitulatif ; titre, catégorie, quartier et description conservés (joué par script, Chromium, 360 px, port 8100) | Réussi | [capture](recette/E02.png) | — |
+| E-01 | CA-01 | Landing, clavier seul | lien d'évitement en premier | Au 1er Tab, « Aller au contenu » apparaît en haut à gauche, avant tout autre élément | Réussi | [capture](recette/E01.png) | — |
+| E-02 | CA-02 | Formulaire citoyen, titre de 3 caractères | 422, erreur sous le champ, saisies conservées | Le titre de 3 caractère « oui » est concervé et une erreur apparâit sous le champ de saisie « Le titre doit contenir au moins 5 caractères. ». On observe bien une erreur : POST 422 dans l'onglet Réseau du navigateur. titre, catégorie, quartier et description conservés (joué par script, Chromium, 360 px, port 8100) | Réussi | [capture](recette/E02.png) | — |
 | E-03 | CA-03 | Dashboard, « Prendre en charge » | statut changé après réponse serveur | SIG-009 : le bouton affiche « Enregistrement… » et la carte reste « Nouveau » pendant l'envoi ; « En cours » après le PATCH 200 | Réussi | [capture](recette/E03.jpg) | |
 | E-04 | CA-04 | Deux onglets, même signalement | message de conflit 409 + état réel | SIG-010 : « Un collègue a déjà traité ce signalement. État réel : En cours. » ; la carte garde le badge « Nouveau » et son bouton | Réussi | [capture](recette/E04.jpg) | Rafraîchir la carte après un 409 (Jessy, <date>) |
 | E-05 | CA-09 | `?panne=1` sur le dashboard | message de panne, aucun faux succès | Le dashboard ignore `?panne=1` : la panne 503 n'est pas jouable. En complément, API arrêtée : « Le serveur est injoignable. » et bouton « Réessayer », aucune fausse liste | Bloqué | [capture, API arrêtée](recette/E05.jpg) | Transmettre `panne=1` à l'API depuis le dashboard, puis rejouer (Jessy, <date>) |
