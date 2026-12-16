@@ -31,14 +31,14 @@ Interfaces de Novaria Signal, service de signalement de problèmes dans l'espace
 
 ## Ce que contient le dépôt
 
-| Dossier            | Interface                                                | Public        | Techno                                       | Port |
-| ------------------ | -------------------------------------------------------- | ------------- | -------------------------------------------- | ---- |
-| `landing/`         | Page de présentation                                     | Tout le monde | HTML, CSS, JS natifs                         | 8080 |
-| `citoyen/`         | Application citoyenne (dépôt, mes signalements, suivi)   | Habitant      | Symfony 7.4 LTS, Twig, Symfony UX (Stimulus) | 8000 |
-| `dashboard/`       | Dashboard de traitement et statistiques                  | Agent, élu    | React + Vite                                 | 5173 |
-| `api-pedagogique/` | API Node.js du kit, données fictives en mémoire          | –             | Node.js, sans dépendance                     | 3001 |
-| `docs/`            | Parcours, maquettes, contrat d'API, recette, chantiers   | –             | Markdown, YAML                               | –    |
-| `verification/`    | Tests automatisés de la recette                          | –             | Playwright                                   | –    |
+| Dossier            | Interface                                              | Public        | Techno                                       | Port |
+| ------------------ | ------------------------------------------------------ | ------------- | -------------------------------------------- | ---- |
+| `landing/`         | Page de présentation                                   | Tout le monde | HTML, CSS, JS natifs                         | 8080 |
+| `citoyen/`         | Application citoyenne (dépôt, mes signalements, suivi) | Habitant      | Symfony 7.4 LTS, Twig, Symfony UX (Stimulus) | 8000 |
+| `dashboard/`       | Dashboard de traitement et statistiques                | Agent, élu    | React + Vite                                 | 5173 |
+| `api-pedagogique/` | API Node.js du kit, données fictives en mémoire        | –             | Node.js, sans dépendance                     | 3001 |
+| `docs/`            | Parcours, maquettes, contrat d'API, recette, chantiers | –             | Markdown, YAML                               | –    |
+| `verification/`    | Tests automatisés de la recette                        | –             | Playwright                                   | –    |
 
 `api-pedagogique/` **n'est pas notre produit** : c'est l'API fournie par le kit, que consomment nos écrans pendant le PFR. Nos interfaces doivent pouvoir changer d'API en modifiant une seule variable.
 
@@ -67,11 +67,8 @@ Ouvrir **quatre terminaux** à la racine du dépôt.
 ```bash
 node api-pedagogique/server.mjs
 # vérifier : http://127.0.0.1:3001/api/health → {"status":"ok"}
-```
 
-Options utiles :
-
-```bash
+# Options utiles
 node api-pedagogique/server.mjs --port 3005     # si le port 3001 est pris
 node api-pedagogique/server.mjs --aleatoire     # latence aléatoire 0 à 1,5 s
 ```
@@ -81,11 +78,10 @@ Les données (SIG-001 à SIG-010) sont en mémoire : **redémarrer l'API remet t
 ### 2. Landing (port 8080)
 
 ```bash
-node api-pedagogique/server.mjs --static landing --port 8080
-# ou : npx serve landing
+npx serve landing
 ```
 
-Ouvrir http://127.0.0.1:8080. Ne pas ouvrir `index.html` en double-cliquant (`file://`) : la FAQ ne se chargerait pas.
+Ouvrir http://127.0.0.1:3000. Ne pas ouvrir `index.html` en double-cliquant (`file://`) : la FAQ ne se chargerait pas.
 
 ### 3. Application citoyenne Symfony (port 8000)
 
@@ -106,7 +102,6 @@ Aucun fichier `.env.local` n'est nécessaire : le `.env` versionné suffit en d�
 ```bash
 cd dashboard
 npm install
-cp .env.example .env.local   # facultatif : sans fichier, le proxy vise http://127.0.0.1:3001
 npm run dev
 ```
 
@@ -215,7 +210,7 @@ Ce sont des jetons de démonstration uniquement.
 
 Les tests de bout en bout pilotent un vrai navigateur (Chromium) pour rejouer les essais de `docs/recette.md`.
 
-**Installation** (une seule fois, depuis la racine du dépôt) :
+**Installation** (une seule fois, depuis la racine du dépôt à la suite les unes des autres) :
 
 ```bash
 cd citoyen
@@ -237,9 +232,9 @@ npm run rapport     # ouvre le dernier rapport HTML
 
 **Aucun serveur n'est à démarrer, fermer landing, citoyen, dashboard et l'api pour éviter un conflit** : Playwright lance l'API pédagogique (port 3101), le dashboard (port 5273), la landing (port 8180) et l'application citoyenne (port 8100), puis les arrête. Ces ports sont réservés aux tests, et l'API repart de ses données d'origine à chaque lancement.
 
-| Essai | Fichier                     | Critères            | Ce qui est vérifié |
-| ----- | --------------------------- | ------------------- | ------------------ |
-| E-03  | `parcours-critique.spec.js` | CA-03               | « Prendre en charge » : le statut passe à « En cours » après réponse du serveur, et y reste après rechargement |
+| Essai | Fichier                     | Critères            | Ce qui est vérifié                                                                                                                                                                                  |
+| ----- | --------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E-03  | `parcours-critique.spec.js` | CA-03               | « Prendre en charge » : le statut passe à « En cours » après réponse du serveur, et y reste après rechargement                                                                                      |
 | E-SIG | `e-sig.spec.mjs`            | CA-01, CA-03, CA-06 | Un même signalement : landing, dépôt citoyen (envoi vide refusé en 422, puis envoi valide redirigé en 303), prise en charge et résolution par l'agent, statut relu côté citoyen après chaque action |
 
 E-SIG contrôle aussi l'accessibilité (axe, WCAG 2.0 A et AA) du formulaire citoyen en erreur.
