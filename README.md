@@ -37,7 +37,7 @@ Interfaces de Novaria Signal, service de signalement de problèmes dans l'espace
 | `citoyen/`         | Application citoyenne (dépôt, mes signalements, suivi)   | Habitant      | Symfony 7.4 LTS, Twig, Symfony UX (Stimulus) | 8000 |
 | `dashboard/`       | Dashboard de traitement et statistiques                  | Agent, élu    | React + Vite                                 | 5173 |
 | `api-pedagogique/` | API Node.js du kit, données fictives en mémoire          | –             | Node.js, sans dépendance                     | 3001 |
-| `docs/`            | Parcours, maquettes, contrat d'API, sujets des chantiers | –             | Markdown, YAML                               | –    |
+| `docs/`            | Parcours, maquettes, contrat d'API, recette, chantiers   | –             | Markdown, YAML                               | –    |
 | `verification/`    | Tests automatisés de la recette                          | –             | Playwright                                   | –    |
 
 `api-pedagogique/` **n'est pas notre produit** : c'est l'API fournie par le kit, que consomment nos écrans pendant le PFR. Nos interfaces doivent pouvoir changer d'API en modifiant une seule variable.
@@ -218,7 +218,9 @@ Les tests de bout en bout pilotent un vrai navigateur (Chromium) pour rejouer le
 **Installation** (une seule fois, depuis la racine du dépôt) :
 
 ```bash
-cd dashboard
+cd citoyen
+composer install
+cd ../dashboard
 npm install
 cd ../verification
 npm install
@@ -233,13 +235,16 @@ npm run test:ui     # mode visuel, étape par étape
 npm run rapport     # ouvre le dernier rapport HTML
 ```
 
-**Aucun serveur n'est à démarrer, fermer landing, citoyen, dashboard et l'api pour éviter un conflit** : Playwright lance l'API pédagogique (port 3101) et le dashboard (port 5273), puis les arrête. Ces ports sont réservés aux tests, et l'API repart de ses données d'origine à chaque lancement.
+**Aucun serveur n'est à démarrer, fermer landing, citoyen, dashboard et l'api pour éviter un conflit** : Playwright lance l'API pédagogique (port 3101), le dashboard (port 5273), la landing (port 8180) et l'application citoyenne (port 8100), puis les arrête. Ces ports sont réservés aux tests, et l'API repart de ses données d'origine à chaque lancement.
 
-| Essai | Critère | Ce qui est vérifié                                                                                             |
-| ----- | ------- | -------------------------------------------------------------------------------------------------------------- |
-| E-03  | CA-03   | « Prendre en charge » : le statut passe à « En cours » après réponse du serveur, et y reste après rechargement |
+| Essai | Fichier                     | Critères            | Ce qui est vérifié |
+| ----- | --------------------------- | ------------------- | ------------------ |
+| E-03  | `parcours-critique.spec.js` | CA-03               | « Prendre en charge » : le statut passe à « En cours » après réponse du serveur, et y reste après rechargement |
+| E-SIG | `e-sig.spec.mjs`            | CA-01, CA-03, CA-06 | Un même signalement : landing, dépôt citoyen (envoi vide refusé en 422, puis envoi valide redirigé en 303), prise en charge et résolution par l'agent, statut relu côté citoyen après chaque action |
 
-Le rapport et les captures (`playwright-report/`, `test-results/`) ne sont pas versionnés et sont remplacés à chaque lancement.
+E-SIG contrôle aussi l'accessibilité (axe, WCAG 2.0 A et AA) du formulaire citoyen en erreur.
+
+Le rapport et les captures de Playwright (`playwright-report/`, `test-results/`) ne sont pas versionnés et sont remplacés à chaque lancement. La dernière sortie est copiée dans `docs/recette.md` ; les captures des essais manuels sont dans `docs/recette/`.
 
 ---
 
@@ -256,7 +261,7 @@ Missions définies dans le support du PFR.
 | CIT 03  | Écrans citoyens Symfony                 | `citoyen/`                                                           | CA-02, CA-06, CA-07 |
 | CIT 04  | Dashboard React                         | `dashboard/`                                                         | CA-03, CA-08        |
 | CIT 05  | Fiabilité des échanges                  | `dashboard/src/api/`, `dashboard/src/hooks/`, `citoyen/src/Service/` | CA-04, CA-09        |
-| CIT 06  | Recette et transmission                 | `docs/recette.md`, `verification/`, ce README                        | –                   |
+| CIT 06  | Recette et transmission                 | `docs/recette.md`, `docs/recette/`, `verification/`, ce README       | –                   |
 
 ### Documents
 
@@ -267,6 +272,7 @@ Missions définies dans le support du PFR.
 | [`docs/contrat-api.yaml`](docs/contrat-api.yaml) | Contrat d'interface avec l'API pédagogique (version 0.2.0), écarts constatés (`x-ecarts`)                |
 | [`docs/chantiers/`](docs/chantiers/)             | Sujets des chantiers 1 à 5                                                                               |
 | [`docs/recette.md`](docs/recette.md)             | Essais réalisés, commit testé, statut et preuve : **en cours** (E-SIG, test croisé et bilan à compléter) |
+| [`docs/recette/`](docs/recette/)                 | Captures servant de preuves aux essais                                                                   |
 
 ---
 

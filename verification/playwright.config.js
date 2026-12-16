@@ -3,6 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 // Ports réservés aux tests
 const PORT_API = 3101;
 const PORT_DASHBOARD = 5273;
+const PORT_LANDING = 8180;
+const PORT_CITOYEN = 8100;
 
 export default defineConfig({
   testDir: ".",
@@ -25,6 +27,20 @@ export default defineConfig({
       cwd: "../dashboard",
       env: { VITE_API_CIBLE: `http://127.0.0.1:${PORT_API}` },
       url: `http://localhost:${PORT_DASHBOARD}`,
+      reuseExistingServer: false,
+    },
+    {
+      command: `node api-pedagogique/server.mjs --static landing --port ${PORT_LANDING}`,
+      cwd: "..",
+      url: `http://127.0.0.1:${PORT_LANDING}`,
+      reuseExistingServer: false,
+    },
+    {
+      // variables_order=EGPCS : sans cette option, PHP ignore API_URL et garde celle du .env
+      command: `php -d variables_order=EGPCS -S 127.0.0.1:${PORT_CITOYEN} -t public public/index.php`,
+      cwd: "../citoyen",
+      env: { API_URL: `http://127.0.0.1:${PORT_API}/api/` },
+      url: `http://127.0.0.1:${PORT_CITOYEN}/signalements/nouveau`,
       reuseExistingServer: false,
     },
   ],
