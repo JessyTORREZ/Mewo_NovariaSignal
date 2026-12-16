@@ -38,7 +38,7 @@ Interfaces de Novaria Signal, service de signalement de problèmes dans l'espace
 | `dashboard/`       | Dashboard de traitement et statistiques                  | Agent, élu    | React + Vite                                 | 5173 |
 | `api-pedagogique/` | API Node.js du kit, données fictives en mémoire          | –             | Node.js, sans dépendance                     | 3001 |
 | `docs/`            | Parcours, maquettes, contrat d'API, sujets des chantiers | –             | Markdown, YAML                               | –    |
-| `verification/`    | Preuves de recette (vide pour l'instant)                 | –             | –                                            | –    |
+| `verification/`    | Tests automatisés de la recette                          | –             | Playwright                                   | –    |
 
 `api-pedagogique/` **n'est pas notre produit** : c'est l'API fournie par le kit, que consomment nos écrans pendant le PFR. Nos interfaces doivent pouvoir changer d'API en modifiant une seule variable.
 
@@ -54,7 +54,7 @@ Interfaces de Novaria Signal, service de signalement de problèmes dans l'espace
 | Composer    | 2.x                                                                                | `composer -V`                |
 | Symfony CLI | facultatif mais recommandé                                                         | `symfony check:requirements` |
 
-Testé sous : Windows 11 avec Firefox
+Testé sous : Windows 11 avec Firefox (manuellement) et Chromium (tests automatisés)
 
 ---
 
@@ -199,6 +199,36 @@ Ce sont des jetons de démonstration uniquement.
 - **Validateur W3C (HTML / CSS) :** aucune erreur détectée.
 - **JavaScript & Accessibilité :** menu mobile progressif testé avec et sans JS, navigation complète au clavier (lien d'évitement, `Tab`, `Entrée`, `Échap` avec retour du focus).
 - **Audit Lighthouse :** Performances `100` | Accessibilité `100` | Bonnes pratiques `96` | SEO `90`.
+
+### 2. Tests automatisés (Playwright)
+
+Les tests de bout en bout pilotent un vrai navigateur (Chromium) pour rejouer les essais de `docs/recette.md`.
+
+**Installation** (une seule fois, depuis la racine du dépôt) :
+
+```bash
+cd dashboard
+npm install
+cd ../verification
+npm install
+npx playwright install chromium
+```
+
+**Lancement** (depuis `verification/`) :
+
+```bash
+npm test            # lance tous les tests
+npm run test:ui     # mode visuel, étape par étape
+npm run rapport     # ouvre le dernier rapport HTML
+```
+
+Aucun serveur n'est à démarrer : Playwright lance l'API pédagogique (port 3101) et le dashboard (port 5273), puis les arrête. Ces ports sont réservés aux tests, et l'API repart de ses données d'origine à chaque lancement.
+
+| Essai | Critère | Ce qui est vérifié |
+| ----- | ------- | ------------------ |
+| E-03  | CA-03   | « Prendre en charge » : le statut passe à « En cours » après réponse du serveur, et y reste après rechargement |
+
+Le rapport et les captures (`playwright-report/`, `test-results/`) ne sont pas versionnés et sont remplacés à chaque lancement.
 
 ---
 
