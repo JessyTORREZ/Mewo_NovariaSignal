@@ -7,3 +7,9 @@ framework:
                 headers:
                     Accept: "application/json"
                     Authorization: "Bearer %env(API_JETON_CITOYEN)%"
+            # Suivi : jeton lecteur, utilisé uniquement côté serveur (le jeton citoyen reçoit 403 en lecture)
+            api.lecture.client:
+                base_uri: "%env(API_URL)%"
+                headers:
+                    Accept: "application/json"
+                    Authorization: "Bearer %env(API_JETON_LECTURE)%"

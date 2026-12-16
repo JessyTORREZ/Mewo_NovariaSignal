@@ -23,9 +23,9 @@
 | E-02 | CA-02 | Formulaire citoyen, titre de 3 caractères | 422, erreur sous le champ, saisies conservées | | | <onglet Réseau> | |
 | E-03 | CA-03 | Dashboard, « Prendre en charge » | statut changé après réponse serveur | | | | |
 | E-04 | CA-04 | Deux onglets, même signalement | message de conflit 409 + état réel | | | | |
-| E-05 | — | `?panne=1` sur le dashboard | message de panne, aucun faux succès | | | | |
+| E-05 | CA-09 | `?panne=1` sur le dashboard | message de panne, aucun faux succès | | | | |
 | E-06 | — | Double clic sur chaque bouton d'envoi | une seule requête dans l'onglet Réseau | | | | |
-| E-SIG | — | **Trajet de bout en bout SIG-xxx** : dépôt citoyen → traitement agent → statut visible côté citoyen | même référence dans les trois interfaces | | | | |
+| E-SIG | CA-05, CA-06, CA-03 | **Trajet de bout en bout SIG-xxx** : dépôt citoyen → traitement agent → statut visible côté citoyen | même référence dans les trois interfaces | | | | |
 
 ## Test croisé de reprise via le README
 

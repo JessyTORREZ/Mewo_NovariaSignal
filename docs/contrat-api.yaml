@@ -198,7 +198,7 @@ paths:
         "503": { $ref: "#/components/responses/Indisponible" }
     post:
       summary: Dépôt d'un signalement par un citoyen
-      x-etat: À faire
+      x-etat: Réel
       x-roles: [citoyen]
       parameters:
         - name: Idempotency-Key
@@ -299,7 +299,7 @@ paths:
         }
     get:
       summary: Détail complet avec description et historique
-      x-etat: À faire
+      x-etat: Réel
       x-roles: [agent, lecteur]
       responses:
         "200":
@@ -330,7 +330,7 @@ paths:
         "503": { $ref: "#/components/responses/Indisponible" }
     patch:
       summary: Changer le statut (traitement agent)
-      x-etat: À faire
+      x-etat: Réel
       x-roles: [agent]
       requestBody:
         required: true
@@ -614,8 +614,8 @@ x-ecarts:
     decision: "Le front n'envoie que des valeurs de l'enum (à valider par l'équipe)."
   - route: GET /signalements, GET /signalements/{id}, GET /stats
     ecart: "Le citoyen (demo-citoyen) reçoit 403 sur TOUS les GET. Le droit consulter_ses_signalements du modèle n'existe pas dans l'API : aucune route ne permet au citoyen de suivre ses dépôts."
-    absorbe_par: "Rien pour l'instant : la page de suivi citoyen n'a pas de source de données."
-    decision: "Question ouverte : page de suivi Simulée (données en dur ou mémorisation locale du 201) ou retirée du périmètre (à valider par l'équipe)."
+    absorbe_par: "Symfony lit l'API avec demo-lecteur, uniquement côté serveur (client api.lecture.client) : GET /signalements?q=<référence>, puis GET /signalements/{id}."
+    decision: "Suivi Réel. Conséquence : qui connaît une référence peut consulter le signalement ; à remplacer par une route de suivi citoyen quand l'API en proposera une (à valider par l'équipe)."
   - route: GET /stats
     ecart: "by_status (et by_district) ne contiennent que les statuts présents : pas de clé à 0. Le cache de 30 s fait que les chiffres peuvent être en retard (total 10 observé alors que 13 signalements existaient)."
     absorbe_par: "Le front complète les statuts manquants à 0 et affiche « Calculé à <computed_at> »."

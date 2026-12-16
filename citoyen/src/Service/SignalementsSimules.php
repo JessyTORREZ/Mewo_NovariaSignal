@@ -5,7 +5,7 @@ namespace App\Service;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 // Mémorise en session les signalements déposés par ce citoyen (réponse du POST à l'API).
-// Simulé : le jeton citoyen ne peut pas relire l'API (403), le statut n'est donc pas mis à jour.
+// L'API ne sait pas qui a déposé quoi : la session garde la liste, le statut à jour est relu dans l'API.
 class SignalementsSimules
 {
     private const CLE_SESSION = 'mes_signalements';
@@ -21,14 +21,8 @@ class SignalementsSimules
         return $liste;
     }
 
-    public function parReference(string $reference): ?array
-    {
-        return $this->session()[strtoupper($reference)] ?? null;
-    }
-
     public function memoriser(array $signalement): void
     {
-        // Rangé par référence : un renvoi idempotent (même signalement) ne crée pas de doublon
         $signalements = $this->session();
         $signalements[$signalement['reference']] = $signalement;
 

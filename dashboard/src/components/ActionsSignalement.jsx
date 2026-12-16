@@ -2,17 +2,26 @@ import { useState } from "react";
 import { changerStatut } from "../api/signalements";
 import { LIBELLES_STATUT } from "../domain/statuts";
 
-// Action « Prendre en charge » : pas de faux succès, pas de double envoi, conflit 409 expliqué
+// L'action possible selon le statut actuel (mêmes transitions que l'API)
+const ACTIONS = {
+  submitted: { libelle: "Prendre en charge", versStatut: "in_progress" },
+  in_progress: { libelle: "Marquer comme résolu", versStatut: "resolved" },
+};
+
+// Change le statut d'un signalement : pas de faux succès, pas de double envoi, conflit 409 expliqué
 function ActionsSignalement({ signalement, onMisAJour }) {
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [erreur, setErreur] = useState(null);
 
-  async function prendreEnCharge() {
+  const action = ACTIONS[signalement.statut];
+  if (!action) return null; // Résolu ou Non retenu : plus rien à faire
+
+  async function changer() {
     if (envoiEnCours) return; // un second clic est ignoré
     setEnvoiEnCours(true);
     setErreur(null);
     try {
-      await changerStatut(signalement.id, "in_progress", "agent");
+      await changerStatut(signalement.id, action.versStatut, "agent");
       // Succès confirmé par le serveur : on relit la liste et les statistiques
       onMisAJour();
     } catch (e) {
@@ -33,10 +42,10 @@ function ActionsSignalement({ signalement, onMisAJour }) {
       <button
         type="button"
         className="bouton bouton-carte"
-        onClick={prendreEnCharge}
+        onClick={changer}
         disabled={envoiEnCours}
       >
-        {envoiEnCours ? "Enregistrement…" : "Prendre en charge"}
+        {envoiEnCours ? "Enregistrement…" : action.libelle}
       </button>
       {erreur && (
         <div

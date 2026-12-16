@@ -63,9 +63,15 @@ class SignalementController extends AbstractController
         if ($code !== '') {
             if (!preg_match('/^SIG-\d{3,}$/i', $code)) {
                 $erreur = 'Le code doit être de type SIG-XXX.';
-            } elseif (null === $resultat = $this->signalements->parReference($code)) {
-                // Le jeton citoyen ne peut pas lire l'API (403) : on ne retrouve que les dépôts de la session
-                $erreur = 'Aucun signalement avec ce code, vérifiez-le.';
+            } else {
+                try {
+                    $resultat = $this->api->parReference($code);
+                    if ($resultat === null) {
+                        $erreur = 'Aucun signalement avec ce code, vérifiez-le.';
+                    }
+                } catch (ErreurApi $e) {
+                    $erreur = $e->getMessage();
+                }
             }
         }
 
@@ -80,8 +86,24 @@ class SignalementController extends AbstractController
     public function liste(): Response
     {
         // Uniquement les signalements déposés par ce citoyen (la liste complète est dans le dashboard)
+        $signalements = $this->signalements->tous();
+        $erreur = null;
+
+        try {
+            foreach ($signalements as $i => $depose) {
+                $aJour = $this->api->parId($depose['id']);
+                // Après un redémarrage de l'API, le même id peut désigner le signalement de quelqu'un d'autre
+                if ($aJour !== null && $aJour['created_at'] === $depose['created_at']) {
+                    $signalements[$i] = $aJour;
+                }
+            }
+        } catch (ErreurApi) {
+            $erreur = 'Les statuts n\'ont pas pu être actualisés, ils sont peut-être anciens. Veuillez recharger la page.';
+        }
+
         return $this->render('signalement/liste.html.twig', [
-            'signalements' => $this->signalements->tous(),
+            'signalements' => $signalements,
+            'erreur' => $erreur,
         ]);
     }
 }

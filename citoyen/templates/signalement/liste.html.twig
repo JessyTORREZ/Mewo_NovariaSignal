@@ -7,6 +7,10 @@
 <section class="page" aria-labelledby="titre-page">
     <h1 id="titre-page" class="titre-page titre-page--bleu">Mes signalements</h1>
 
+    {% if erreur %}
+    <p class="alerte alerte--erreur" role="alert">{{ erreur }}</p>
+    {% endif %}
+
     {% if signalements is empty %}
     <p class="etat-vide">Vous n'avez pas encore déposé de signalement.</p>
     {% else %}

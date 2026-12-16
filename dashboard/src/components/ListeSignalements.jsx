@@ -29,13 +29,10 @@ function ListeSignalements({ signalements, onMisAJour }) {
             )}
           </div>
 
-          {/* Seul un signalement « Nouveau » peut être pris en charge */}
-          {signalement.statut === "submitted" && (
-            <ActionsSignalement
-              signalement={signalement}
-              onMisAJour={onMisAJour}
-            />
-          )}
+          <ActionsSignalement
+            signalement={signalement}
+            onMisAJour={onMisAJour}
+          />
         </li>
       ))}
     </ul>
