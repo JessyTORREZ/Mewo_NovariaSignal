@@ -6,7 +6,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 // Mémorise en session les signalements déposés par ce citoyen (réponse du POST à l'API).
 // L'API ne sait pas qui a déposé quoi : la session garde la liste, le statut à jour est relu dans l'API.
-class SignalementsSimules
+class SignalementsDeposes
 {
     private const CLE_SESSION = 'mes_signalements';
 

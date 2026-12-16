@@ -23,7 +23,7 @@ Interfaces de Novaria Signal, service de signalement de problèmes dans l'espace
 5. [Jetons de démonstration](#jetons-de-démonstration)
 6. [Réel ou simulé ?](#réel-ou-simulé-)
 7. [Limites connues](#limites-connues)
-8. [Vérifications et performances](#Vérifications-et-performances)
+8. [Vérifications et performances](#vérifications-et-performances)
 9. [Documentation](#documentation)
 10. [Usage de l'IA](#usage-de-lia)
 
@@ -162,11 +162,11 @@ C'est la **seule** ligne à changer selon l'environnement. Dans le HTML, les lie
 
 L'API pédagogique n'a pas de connexion : chaque rôle correspond à un jeton fixe, envoyé dans l'en-tête `Authorization: Bearer <jeton>`.
 
-| Jeton          | Rôle            | Droits                | Utilisé par                                                                                        |
-| -------------- | --------------- | --------------------- | -------------------------------------------------------------------------------------------------- |
-| `demo-citoyen` | Habitant        | déposer (POST)        | `citoyen/` (`.env`, client `api.client`)                                                           |
-| `demo-agent`   | Agent municipal | lire, traiter (PATCH) | `dashboard/src/api/client.js` (profil `agent`)                                                     |
-| `demo-lecteur` | Élu             | lire                  | `dashboard/src/api/client.js` (profil `lecteur`) ; `citoyen/` (client `api.lecture.client`, suivi) |
+| Jeton          | Rôle            | Droits                | Utilisé par                                                                                              |
+| -------------- | --------------- | --------------------- | -------------------------------------------------------------------------------------------------------- |
+| `demo-citoyen` | Habitant        | déposer (POST)        | `citoyen/` (`.env`, client `api.client`)                                                                 |
+| `demo-agent`   | Agent municipal | lire, traiter (PATCH) | `dashboard/src/api/client.js` (profil `agent`)                                                           |
+| `demo-lecteur` | Élu             | lire                  | `citoyen/` (client `api.lecture.client`, suivi) ; dashboard : profil `lecteur` prévu, pas encore utilisé |
 
 Ce sont des jetons de démonstration uniquement.
 
@@ -187,7 +187,7 @@ Ce sont des jetons de démonstration uniquement.
 | Dashboard – liste           | `GET /api/signalements`             | Réel    | Recherche, filtres, annulation des requêtes ; états chargement, vide et erreur                      |
 | Dashboard – détail          | `GET /api/signalements/{id}`        | À faire |                                                                                                     |
 | Dashboard – prise en charge | `PATCH /api/signalements/{id}`      | Réel    | « Prendre en charge » : statut changé après la réponse du serveur, conflit 409 expliqué             |
-| Dashboard – résolution      | `PATCH /api/signalements/{id}`      | Réel    | Le bouton « Marquer comme résolu » manque : dernier maillon de l'essai E-SIG                        |
+| Dashboard – résolution      | `PATCH /api/signalements/{id}`      | Réel    | « Marquer comme résolu » : statut changé après la réponse du serveur, conflit 409 expliqué          |
 | Dashboard – statistiques    | `GET /api/stats`                    | Réel    | Le total et la date de calcul (computed_at) sont affichés                                           |
 
 ---
@@ -199,7 +199,7 @@ Ce sont des jetons de démonstration uniquement.
 - **Référence et id** : la route de détail attend un id numérique (`11`), alors que le citoyen ne connaît que sa référence (`SIG-011`). Le suivi cherche d'abord la référence (`?q=`), puis lit le détail : deux requêtes par consultation.
 - **Données en mémoire** : tout redémarrage de l'API efface les signalements créés.
 - **Lien landing → citoyen sans JavaScript** : l'adresse de l'application citoyenne est ajoutée par JavaScript. Sans lui, le lien reste relatif (`/signalements/nouveau`) et renvoie une 404 en local, où la landing et Symfony n'ont pas le même port. Il fonctionne si les deux partagent le même domaine.
-- **Dashboard partiel** : restent à faire « Marquer comme résolu » et la vue détail avec l'historique.
+- **Dashboard partiel** : restent à faire la vue détail avec l'historique et le mode élu (le dashboard utilise toujours le profil `agent`).
 
 ---
 
@@ -233,7 +233,7 @@ npm run test:ui     # mode visuel, étape par étape
 npm run rapport     # ouvre le dernier rapport HTML
 ```
 
-Aucun serveur n'est à démarrer : Playwright lance l'API pédagogique (port 3101) et le dashboard (port 5273), puis les arrête. Ces ports sont réservés aux tests, et l'API repart de ses données d'origine à chaque lancement.
+**Aucun serveur n'est à démarrer, fermer landing, citoyen, dashboard et l'api pour éviter un conflit** : Playwright lance l'API pédagogique (port 3101) et le dashboard (port 5273), puis les arrête. Ces ports sont réservés aux tests, et l'API repart de ses données d'origine à chaque lancement.
 
 | Essai | Critère | Ce qui est vérifié                                                                                             |
 | ----- | ------- | -------------------------------------------------------------------------------------------------------------- |
@@ -245,13 +245,28 @@ Le rapport et les captures (`playwright-report/`, `test-results/`) ne sont pas v
 
 ## Documentation
 
-| Document                                         | Contenu                                                                                       |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| [`docs/parcours.md`](docs/parcours.md)           | Publics, parcours citoyen et agent, matrice des 4 états, critères d'acceptation CA-01 à CA-10 |
-| [`docs/maquettes/`](docs/maquettes/)             | Maquettes annotées mobile first (360 px)                                                      |
-| [`docs/contrat-api.yaml`](docs/contrat-api.yaml) | Contrat d'interface avec l'API pédagogique (version 0.2.0), écarts constatés (`x-ecarts`)     |
-| [`docs/chantiers/`](docs/chantiers/)             | Sujets des chantiers 1 à 5                                                                    |
-| [`docs/recette.md`](docs/recette.md)             | Essais réalisés, commit testé, statut et preuve : **à remplir**                               |
+### Missions du PFR
+
+Missions définies dans le support du PFR.
+
+| Mission | Objet                                   | Où le trouver                                                        | Critères            |
+| ------- | --------------------------------------- | -------------------------------------------------------------------- | ------------------- |
+| CIT 01  | Parcours, écrans et contrat d'interface | `docs/parcours.md`, `docs/maquettes/`, `docs/contrat-api.yaml`       | CA-05               |
+| CIT 02  | Landing page native                     | `landing/`                                                           | CA-01, CA-10        |
+| CIT 03  | Écrans citoyens Symfony                 | `citoyen/`                                                           | CA-02, CA-06, CA-07 |
+| CIT 04  | Dashboard React                         | `dashboard/`                                                         | CA-03, CA-08        |
+| CIT 05  | Fiabilité des échanges                  | `dashboard/src/api/`, `dashboard/src/hooks/`, `citoyen/src/Service/` | CA-04, CA-09        |
+| CIT 06  | Recette et transmission                 | `docs/recette.md`, `verification/`, ce README                        | –                   |
+
+### Documents
+
+| Document                                         | Contenu                                                                                                  |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| [`docs/parcours.md`](docs/parcours.md)           | Publics, parcours citoyen et agent, matrice des 4 états, critères d'acceptation CA-01 à CA-10            |
+| [`docs/maquettes/`](docs/maquettes/)             | Maquettes annotées mobile first (360 px)                                                                 |
+| [`docs/contrat-api.yaml`](docs/contrat-api.yaml) | Contrat d'interface avec l'API pédagogique (version 0.2.0), écarts constatés (`x-ecarts`)                |
+| [`docs/chantiers/`](docs/chantiers/)             | Sujets des chantiers 1 à 5                                                                               |
+| [`docs/recette.md`](docs/recette.md)             | Essais réalisés, commit testé, statut et preuve : **en cours** (E-SIG, test croisé et bilan à compléter) |
 
 ---
 

@@ -14,7 +14,7 @@
 2. Elle clique « Signaler un problème » → écran `citoyen/signalements/nouveau` (application citoyenne) et jeton `demo-citoyen`
 3. Elle remplit son signalement : titre, description, catégorie, lieu.
 4. Elle reçoit une confirmation avec son code SIG-xxx.
-5. Elle peut retrouver son signalement SIG-xxx → écran `citoyen/signalements/:id`
+5. Elle peut retrouver son signalement SIG-xxx → écran `citoyen/signalements/suivi?code=SIG-xxx`
 6. Elle voit le statut changé par l'agent.
 
 ## 3. Parcours agent
@@ -39,11 +39,11 @@
 
 ## 6. Maquettes annotées mobile first
 
-Lien ou fichier : <docs/maquettes/…>.
+Dossier : [`docs/maquettes/`](maquettes/)
 
-<…/01-depot.png>
-<…/02-suivit.png>.
-<…/03-liste-agent.png>
+- [Dépôt d'un signalement](maquettes/01-depot.png)
+- [Suivi d'un signalement](maquettes/02-suivi.png)
+- [Liste des signalements (agent)](maquettes/03-liste-agent.png)
 
 Trois maquettes annotées : ordre de lecture, cible tactile ≥ 44 px,
 focus visible, emplacement des erreurs, ce qui change à partir de 48 rem.

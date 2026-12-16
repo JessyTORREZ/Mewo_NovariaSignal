@@ -13,7 +13,7 @@ export class ErreurApi extends Error {
 }
 
 function messagePourStatut(statut) {
-  if (statut >= 500) return "Le serveur est injoignable.";
+  if (statut >= 500) return "Service indisponible, veuillez réessayer.";
   switch (statut) {
     case 400:
       return "Requête incorrecte.";
