@@ -187,7 +187,7 @@ Ce sont des jetons de démonstration uniquement.
 | Dashboard – liste           | `GET /api/signalements`             | Réel    | Recherche, filtres, annulation des requêtes ; états chargement, vide et erreur                      |
 | Dashboard – détail          | `GET /api/signalements/{id}`        | À faire |                                                                                                     |
 | Dashboard – prise en charge | `PATCH /api/signalements/{id}`      | Réel    | « Prendre en charge » : statut changé après la réponse du serveur, conflit 409 expliqué             |
-| Dashboard – résolution      | `PATCH /api/signalements/{id}`      | À faire | Le bouton « Marquer comme résolu » manque : dernier maillon de l'essai E-SIG                        |
+| Dashboard – résolution      | `PATCH /api/signalements/{id}`      | Réel    | Le bouton « Marquer comme résolu » manque : dernier maillon de l'essai E-SIG                        |
 | Dashboard – statistiques    | `GET /api/stats`                    | Réel    | Le total et la date de calcul (computed_at) sont affichés                                           |
 
 ---
