@@ -1,11 +1,14 @@
 // Statistiques avec leur date de calcul
 function PanneauStatistiques({ stats }) {
   return (
-    <section>
-      <p>
+    <section className="compteur">
+      <p id="compteur-signalement">
         Total : {stats.total} signalement{stats.total > 1 ? "s" : ""}
       </p>
-      <p>Calculées le : {stats.calculeLe.toLocaleString("fr-FR")}</p>
+      <p id="date-calcul">
+        (Calculé le : <strong>{stats.calculeLe.toLocaleString("fr-FR")}</strong>
+        )
+      </p>
     </section>
   );
 }

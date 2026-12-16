@@ -29,11 +29,24 @@ function ActionsSignalement({ signalement, onMisAJour }) {
   }
 
   return (
-    <div>
-      <button type="button" onClick={prendreEnCharge} disabled={envoiEnCours}>
+    <div className="carte-actions">
+      <button
+        type="button"
+        className="bouton bouton-carte"
+        onClick={prendreEnCharge}
+        disabled={envoiEnCours}
+      >
         {envoiEnCours ? "Enregistrement…" : "Prendre en charge"}
       </button>
-      {erreur && <p role="alert">{erreur}</p>}
+      {erreur && (
+        <div
+          className="alerte alerte--erreur"
+          role="alert"
+          style={{ marginTop: "0.5rem" }}
+        >
+          <p>{erreur}</p>
+        </div>
+      )}
     </div>
   );
 }

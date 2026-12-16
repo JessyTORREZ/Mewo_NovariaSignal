@@ -4,14 +4,37 @@ import ActionsSignalement from "./ActionsSignalement";
 // Liste des signalements
 function ListeSignalements({ signalements, onMisAJour }) {
   return (
-    <ul>
+    <ul className="grille-cartes">
       {signalements?.map((signalement) => (
-        <li key={signalement.id}>
-          {signalement.titre} - {signalement.reference} -{" "}
-          {LIBELLES_STATUT[signalement.statut]}
+        <li
+          key={signalement.id}
+          className={`carte carte--${signalement.statut}`}
+        >
+          <div className="carte-entete">
+            <h3 className="carte-code">{signalement.reference}</h3>
+            <span className={`statut statut--${signalement.statut}`}>
+              {LIBELLES_STATUT[signalement.statut]}
+            </span>
+          </div>
+          <p className="carte-titre">{signalement.titre}</p>
+          <div className="cartes-infos">
+            {signalement.quartier && (
+              <div>
+                <p>Quartier : {signalement.quartier}</p>
+              </div>
+            )}
+            {signalement.dateCreation && (
+              <div>
+                <p>Déposé le {new Date(signalement.dateCreation).toLocaleDateString("fr-FR")}</p>
+              </div>
+            )}
+          </div>
           {/* Seul un signalement « Nouveau » peut être pris en charge */}
           {signalement.statut === "submitted" && (
-            <ActionsSignalement signalement={signalement} onMisAJour={onMisAJour} />
+            <ActionsSignalement
+              signalement={signalement}
+              onMisAJour={onMisAJour}
+            />
           )}
         </li>
       ))}
