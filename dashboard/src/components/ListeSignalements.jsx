@@ -17,18 +17,18 @@ function ListeSignalements({ signalements, onMisAJour }) {
             </span>
           </div>
           <p className="carte-titre">{signalement.titre}</p>
-          <div className="cartes-infos">
+          <div className="carte-infos">
             {signalement.quartier && (
-              <div>
                 <p>Quartier : {signalement.quartier}</p>
-              </div>
             )}
-            {signalement.dateCreation && (
-              <div>
-                <p>Déposé le {new Date(signalement.dateCreation).toLocaleDateString("fr-FR")}</p>
-              </div>
+            {signalement.creeLe && (
+                <p>Déposé le : {new Date(signalement.creeLe).toLocaleDateString("fr-FR")}</p>
+            )}
+            {signalement.modifieLe && (
+                <p>Modifié le : {new Date(signalement.modifieLe).toLocaleDateString("fr-FR")}</p>
             )}
           </div>
+
           {/* Seul un signalement « Nouveau » peut être pris en charge */}
           {signalement.statut === "submitted" && (
             <ActionsSignalement

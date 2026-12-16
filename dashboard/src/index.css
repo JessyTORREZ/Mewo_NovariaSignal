@@ -287,10 +287,6 @@ select:focus-visible {
     content: " :";
 }
 
-.carte-infos dd {
-    margin: 0;
-}
-
 .carte__infos p {
     margin: 0.15rem 0;
 }
