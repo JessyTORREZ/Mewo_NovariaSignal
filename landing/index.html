@@ -7,6 +7,7 @@
     <title>Novaria Signal</title>
 
     <link rel="stylesheet" href="styles.css">
+    <script src="config.js" defer></script>
     <script src="script.js" defer></script>
     <script src="faq.js" defer></script>
 </head>
@@ -19,7 +20,7 @@
         <span class="logo">Novaria Signal</span>
 
         <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu-principal">
-            <span class ="menu-icone" aria-hidden="true">
+            <span class="menu-icone" aria-hidden="true">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -32,7 +33,8 @@
                 <li><a href="#service">Le service</a></li>
                 <li><a href="#etapes">Comment ça marche</a></li>
                 <li><a href="#faq">FAQ</a></li>
-                <li><a class="menu-cta" href="/signalements/nouveau">Signaler un problème</a></li>
+                <li><a class="menu-cta" href="/signalements/nouveau" data-lien-citoyen>Signaler un problème</a>
+                </li>
             </ul>
         </nav>
     </header>
@@ -41,7 +43,7 @@
         <section class="hero" aria-labelledby="hero-titre">
             <h1 id="hero-titre">Signalez un problème dans votre quartier</h1>
             <p>Un lampadaire éteint, un trottoir abîmé ? Prévenez la mairie d'UrbanHub en quelques minutes.</p>
-            <a class="hero-bouton" href="/signalements/nouveau">Signaler un problème</a>
+            <a class="hero-bouton" href="/signalements/nouveau" data-lien-citoyen>Signaler un problème</a>
         </section>
 
         <section id="service" class="section" aria-labelledby="service-titre">
@@ -67,7 +69,8 @@
         <section id="faq" class="faq" aria-labelledby="faq-titre">
             <h2 id="faq-titre">Questions fréquentes</h2>
 
-            <p class="faq-urgence"><strong>En cas d'urgence, appelez le 112</strong> (ou le 17 police, le 18 pompiers).</p>
+            <p class="faq-urgence"><strong>En cas d'urgence, appelez le 112</strong> (ou le 17 police, le 18 pompiers).
+            </p>
 
             <p id="faq-statut" class="faq-statut" role="status" aria-live="polite"></p>
 
@@ -77,15 +80,22 @@
             <div id="faq-liste" class="faq-liste" data-faq-liste>
                 <details class="faq-item">
                     <summary>Que puis-je signaler avec Novaria Signal ?</summary>
-                    <p>Vous pouvez signaler un problème dans l'espace public d'UrbanHub, dans l'une des quatre catégories suivantes : éclairage (lampadaire éteint ou qui clignote), voirie (nid-de-poule, trottoir abîmé), propreté (dépôt sauvage, poubelle débordante) et mobilier urbain (banc cassé, panneau endommagé).</p>
+                    <p>Vous pouvez signaler un problème dans l'espace public d'UrbanHub, dans l'une des quatre
+                        catégories suivantes : éclairage (lampadaire éteint ou qui clignote), voirie (nid-de-poule,
+                        trottoir abîmé), propreté (dépôt sauvage, poubelle débordante) et mobilier urbain (banc cassé,
+                        panneau endommagé).</p>
                 </details>
                 <details class="faq-item">
                     <summary>Comment suivre mon signalement ?</summary>
-                    <p>Après le dépôt, vous recevez une référence de la forme SIG-001. Saisissez-la sur la page de suivi pour connaître le statut de votre signalement : Déposé, En cours de traitement, Résolu ou Non retenu. Conservez bien cette référence.</p>
+                    <p>Après le dépôt, vous recevez une référence de la forme SIG-001. Saisissez-la sur la page de suivi
+                        pour connaître le statut de votre signalement : Déposé, En cours de traitement, Résolu ou Non
+                        retenu. Conservez bien cette référence.</p>
                 </details>
                 <details class="faq-item">
                     <summary>Puis-je utiliser Novaria Signal en cas d'urgence ?</summary>
-                    <p>Non. Novaria Signal n'est pas un service d'urgence et les signalements ne sont pas traités en temps réel. En cas de danger immédiat (accident, incendie, câble électrique arraché, personne en danger), appelez le 112, le 17 (police) ou le 18 (pompiers).</p>
+                    <p>Non. Novaria Signal n'est pas un service d'urgence et les signalements ne sont pas traités en
+                        temps réel. En cas de danger immédiat (accident, incendie, câble électrique arraché, personne en
+                        danger), appelez le 112, le 17 (police) ou le 18 (pompiers).</p>
                 </details>
             </div>
         </section>

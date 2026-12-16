@@ -144,7 +144,13 @@ VITE_API_MODE=Réel
 
 ### Lien landing → application citoyenne
 
-Le bouton « Signaler un problème » de la landing pointe vers `/signalements/nouveau` (chemin relatif au serveur). Servie sur le port 8080, la landing renvoie donc vers `http://127.0.0.1:8080/signalements/nouveau`, qui répond **404** (voir Limites connues).
+L'adresse de l'application citoyenne est définie dans `landing/config.js` :
+
+```js
+const APP_CITOYEN_URL = "http://127.0.0.1:8000";
+```
+
+C'est la **seule** ligne à changer selon l'environnement. Dans le HTML, les liens « Signaler un problème » gardent le chemin `/signalements/nouveau` et l'attribut `data-lien-citoyen` ; `landing/script.js` y ajoute cette adresse au chargement de la page.
 
 ---
 
@@ -187,7 +193,7 @@ Ce sont des jetons de démonstration uniquement.
 - **Session Symfony** : « Mes signalements » et le suivi ne retrouvent que les signalements déposés dans la session en cours ; ils disparaissent à la fermeture du navigateur.
 - **Référence et id** : la route de détail attend un id numérique (`11`), alors que le citoyen ne connaît que sa référence (`SIG-011`).
 - **Données en mémoire** : tout redémarrage de l'API efface les signalements créés.
-- **Lien landing → citoyen cassé** : le bouton « Signaler un problème » utilise un chemin relatif (`/signalements/nouveau`) et renvoie une 404 quand la landing est servie sur le port 8080 (critère CA-05 non rempli).
+- **Lien landing → citoyen sans JavaScript** : l'adresse de l'application citoyenne est ajoutée par JavaScript. Sans lui, le lien reste relatif (`/signalements/nouveau`) et renvoie une 404 en local, où la landing et Symfony n'ont pas le même port. Il fonctionne si les deux partagent le même domaine.
 - **Dashboard partiel** : liste et statistiques branchées sur l'API ; filtres (`FiltresSignalements`), détail, traitement (PATCH) et annulation des requêtes (`AbortController`) restent à faire.
 
 ---

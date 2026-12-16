@@ -25,3 +25,8 @@ document.addEventListener("keydown", (event) => {
 
 //Le menu est fermé par défaut au chargement de la page
 basculerMenu(false);
+
+// Complète les liens vers l'application citoyenne avec l'adresse de config.js
+document.querySelectorAll("[data-lien-citoyen]").forEach((lien) => {
+    lien.href = new URL(lien.getAttribute("href"), APP_CITOYEN_URL).href;
+});
